@@ -4,17 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=3, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Garmin 训练与生理简报</title>
+<title>运动表现与恢复看板</title>
 <style>
   :root {
-    --bg: #f5f5f4;
+    --bg: #f4f4f5;
     --surface: #ffffff;
-    --surface-subtle: #fafaf9;
+    --surface-subtle: #fafafa;
     --text: #18181b;
     --text-2: #3f3f46;
     --muted: #71717a;
     --line: #e4e4e7;
-    --grid: #f0f0f2;
+    --grid: #f0f0f3;
     --accent: #1d4ed8;
     --accent-soft: #eff6ff;
     --sky: #0284c7;
@@ -28,14 +28,14 @@
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0a0a0b;
-      --surface: #141416;
-      --surface-subtle: #1c1c1f;
+      --bg: #09090b;
+      --surface: #131316;
+      --surface-subtle: #1b1b1f;
       --text: #f4f4f5;
       --text-2: #d4d4d8;
       --muted: #a1a1aa;
       --line: #27272a;
-      --grid: #1f1f23;
+      --grid: #1f1f24;
       --accent: #60a5fa;
       --accent-soft: rgba(59, 130, 246, 0.14);
       --sky: #38bdf8;
@@ -54,21 +54,22 @@
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
     background: var(--bg);
     color: var(--text);
-    line-height: 1.62;
-    font-size: 14.8px;
+    line-height: 1.6;
+    font-size: 14.5px;
     font-variant-numeric: tabular-nums;
     padding-bottom: 56px;
     -webkit-font-smoothing: antialiased;
   }
   .wrap { max-width: 760px; margin: 0 auto; }
 
+  /* Masthead & Status Strip */
   .masthead {
     background: var(--surface);
-    padding: calc(16px + env(safe-area-inset-top)) 16px 14px;
+    padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
     border-bottom: 1px solid var(--line);
   }
   .mast-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-  .mast-title { font-size: 18.5px; font-weight: 700; letter-spacing: -0.2px; }
+  .mast-title { font-size: 18px; font-weight: 700; letter-spacing: -0.2px; }
   .mast-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
   .refresh-btn {
@@ -89,8 +90,20 @@
   }
   .live-banner.show { display: flex; }
 
+  .status-strip {
+    margin-top: 11px; padding: 8px 12px; border-radius: 9px;
+    font-size: 12.8px; font-weight: 500; display: flex; align-items: center; gap: 8px;
+  }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .strip-green { background: var(--green-soft); color: var(--green); }
+  .strip-green .status-dot { background: var(--green); }
+  .strip-amber { background: var(--amber-soft); color: var(--amber); }
+  .strip-amber .status-dot { background: var(--amber); }
+  .strip-red { background: var(--red-soft); color: var(--red); }
+  .strip-red .status-dot { background: var(--red); }
+
   .kpi-grid {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-top: 13px;
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 11px;
   }
   @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
   .kpi {
@@ -101,9 +114,10 @@
   .kpi-value { font-size: 16.5px; font-weight: 700; color: var(--text); margin-top: 2px; letter-spacing: -0.3px; }
   .kpi-sub { font-size: 11.2px; color: var(--muted); margin-top: 2px; }
 
+  /* Sticky Navigation */
   .nav-bar {
     position: sticky; top: 0; z-index: 30;
-    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    background: color-mix(in srgb, var(--surface) 90%, transparent);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--line); padding: 8px 14px;
   }
@@ -126,6 +140,7 @@
   .pane { display: none; }
   .pane.active { display: block; }
 
+  /* Cards & Pills */
   .card {
     background: var(--surface); border: 1px solid var(--line);
     border-radius: 12px; padding: 15px; margin-bottom: 12px;
@@ -135,6 +150,8 @@
     padding-bottom: 9px; margin-bottom: 11px; border-bottom: 1px solid var(--line);
   }
   .card-title { font-size: 14.5px; font-weight: 700; color: var(--text); }
+  .card-sub { font-size: 12.8px; color: var(--text-2); margin-bottom: 10px; line-height: 1.55; }
+
   .pill { font-size: 11.2px; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
   .pill-green { background: var(--green-soft); color: var(--green); }
   .pill-amber { background: var(--amber-soft); color: var(--amber); }
@@ -142,11 +159,51 @@
   .pill-blue { background: var(--accent-soft); color: var(--accent); }
   .pill-neutral { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
 
-  .focus-box { border-left: 3px solid var(--accent); padding-left: 11px; }
-  .focus-name { font-size: 15px; font-weight: 700; color: var(--text); }
-  .focus-desc { font-size: 13.2px; color: var(--text-2); margin-top: 4px; }
-  .focus-meta { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  /* Structured Coach Debrief Blocks */
+  .debrief-headline { font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.4; margin-bottom: 6px; }
+  .debrief-verdict { font-size: 13.6px; color: var(--text-2); margin-bottom: 12px; line-height: 1.58; }
+  .debrief-grid { display: grid; gap: 9px; }
+  .db-block {
+    border-radius: 9px; padding: 10px 12px; border: 1px solid var(--line);
+    background: var(--surface-subtle);
+  }
+  .db-block.good { border-left: 3px solid var(--green); }
+  .db-block.warn { border-left: 3px solid var(--amber); }
+  .db-block.next { border-left: 3px solid var(--accent); }
+  .db-label { font-size: 11.5px; font-weight: 700; margin-bottom: 4px; letter-spacing: 0.2px; }
+  .db-block.good .db-label { color: var(--green); }
+  .db-block.warn .db-label { color: var(--amber); }
+  .db-block.next .db-label { color: var(--accent); }
+  .db-list { list-style: none; padding: 0; margin: 0; }
+  .db-list li { font-size: 13.2px; color: var(--text-2); padding-left: 12px; position: relative; margin-bottom: 3px; }
+  .db-list li:last-child { margin-bottom: 0; }
+  .db-list li::before { content: "•"; position: absolute; left: 0; color: var(--muted); }
 
+  /* Next Workout Focus */
+  .focus-box { border-left: 3px solid var(--accent); padding-left: 12px; }
+  .focus-name { font-size: 15px; font-weight: 700; color: var(--text); }
+  .focus-desc { font-size: 13.2px; color: var(--text-2); margin-top: 4px; line-height: 1.55; }
+  .focus-meta { font-size: 12px; color: var(--muted); margin-top: 6px; font-weight: 500; }
+
+  /* Session Scorecard */
+  .session-stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    background: var(--surface-subtle); border: 1px solid var(--line);
+    border-radius: 9px; padding: 9px 10px; margin-bottom: 10px;
+  }
+  .ss-lbl { font-size: 10.8px; color: var(--muted); }
+  .ss-val { font-size: 14.2px; font-weight: 700; color: var(--text); margin-top: 1px; }
+  .comp-notes { list-style: none; margin: 8px 0 10px; padding: 0; }
+  .comp-notes li { font-size: 12.8px; color: var(--text-2); padding: 3px 0 3px 13px; position: relative; }
+  .comp-notes li::before { content: "▸"; position: absolute; left: 0; color: var(--accent); font-size: 11px; top: 4px; }
+
+  .lap-toggle-btn {
+    margin-top: 8px; width: 100%; padding: 7px; border-radius: 7px;
+    border: 1px solid var(--line); background: var(--surface-subtle);
+    color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+
+  /* 14d Progression Grid */
   .prog-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   @media (min-width: 540px) { .prog-grid { grid-template-columns: repeat(3, 1fr); } }
   .prog-cell {
@@ -160,49 +217,84 @@
   .delta-warn { color: var(--amber); }
   .delta-neutral { color: var(--muted); }
 
-  .headline { font-size: 15.5px; font-weight: 700; color: var(--text); line-height: 1.45; margin-bottom: 10px; }
-  .prose h1, .prose h2 { font-size: 14.2px; font-weight: 700; color: var(--text); margin: 16px 0 7px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
-  .prose h3 { font-size: 13.8px; font-weight: 700; color: var(--accent); margin: 12px 0 5px; }
-  .prose p { margin-bottom: 8px; font-size: 13.8px; color: var(--text-2); }
-  .prose ul, .prose ol { padding-left: 18px; margin-bottom: 9px; }
-  .prose li { margin-bottom: 4px; font-size: 13.5px; color: var(--text-2); }
-  .prose strong { color: var(--text); font-weight: 600; }
+  /* Prose fallback */
+  .prose h1, .prose h2, .prose h3 { font-size: 13.8px; font-weight: 700; color: var(--text); margin: 10px 0 4px; }
+  .prose p { margin-bottom: 7px; font-size: 13.4px; color: var(--text-2); }
+  .prose ul, .prose ol { padding-left: 18px; margin-bottom: 8px; }
+  .prose li { margin-bottom: 3px; font-size: 13.2px; color: var(--text-2); }
 
-  .vchart-box { position: relative; margin: 8px 0 4px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  /* Interactive Vector Charts */
+  .vchart-box { position: relative; margin: 6px 0 4px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
   .vchart-readout {
     min-height: 22px; font-size: 11.8px; color: var(--muted);
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-bottom: 4px;
   }
   .vchart-readout strong { color: var(--text); }
   .vchart-svg { width: 100%; height: auto; display: block; overflow: visible; }
-  .vchart-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .vchart-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: var(--muted); margin-top: 5px; }
   .leg-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
 
+  /* Mobile-friendly Compact Tables */
   .tbl-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 6px; }
-  table { width: 100%; border-collapse: collapse; font-size: 12.2px; min-width: 420px; }
-  th { text-align: left; font-weight: 600; color: var(--muted); padding: 7px 7px; border-bottom: 1.5px solid var(--line); white-space: nowrap; font-size: 11.5px; }
-  td { padding: 7.5px 7px; border-bottom: 1px solid var(--line); color: var(--text-2); vertical-align: top; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.2px; }
+  th { text-align: left; font-weight: 600; color: var(--muted); padding: 6.5px 6px; border-bottom: 1.5px solid var(--line); white-space: nowrap; font-size: 11.2px; }
+  td { padding: 7px 6px; border-bottom: 1px solid var(--line); color: var(--text-2); vertical-align: middle; }
   tr:last-child td { border-bottom: none; }
   td strong { color: var(--text); font-weight: 600; }
+  .lap-work td { background: var(--accent-soft); }
 
-  .dim-item { margin-bottom: 10px; }
+  /* Risk Bars */
+  .dim-item { margin-bottom: 11px; }
   .dim-item:last-child { margin-bottom: 0; }
   .dim-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 12.8px; margin-bottom: 4px; gap: 8px; }
   .dim-name { font-weight: 600; color: var(--text); }
-  .dim-detail { font-size: 11.8px; color: var(--muted); }
-  .dim-score { font-weight: 700; color: var(--text); white-space: nowrap; }
+  .dim-detail { font-size: 11.6px; color: var(--muted); margin-top: 1px; }
+  .dim-score { font-weight: 700; color: var(--text); white-space: nowrap; font-size: 12.2px; }
   .track { height: 5px; background: var(--bg); border-radius: 99px; overflow: hidden; }
   .fill { height: 100%; border-radius: 99px; }
 
-  .sched-row { padding: 10px 0; border-bottom: 1px solid var(--line); }
-  .sched-row:last-child { border-bottom: none; padding-bottom: 0; }
-  .sched-row:first-child { padding-top: 0; }
+  /* Schedule & Expandable Run Log */
+  .sched-row { padding: 11px 0 11px 11px; border-bottom: 1px solid var(--line); border-left: 3px solid var(--line); margin-bottom: 2px; }
+  .sched-row:last-child { border-bottom: none; }
+  .sched-row.role-q { border-left-color: #f97316; }
+  .sched-row.role-i { border-left-color: #ef4444; }
+  .sched-row.role-l { border-left-color: var(--accent); }
+  .sched-row.role-e { border-left-color: var(--green); }
   .sched-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .sched-title { font-size: 13.6px; font-weight: 700; color: var(--text); }
-  .sched-date { font-size: 11.8px; color: var(--accent); font-weight: 600; white-space: nowrap; }
-  .sched-desc { font-size: 12.5px; color: var(--text-2); margin-top: 3px; }
+  .sched-title { font-size: 13.8px; font-weight: 700; color: var(--text); }
+  .sched-date { font-size: 11.8px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .sched-desc { font-size: 12.5px; color: var(--text-2); margin-top: 3px; line-height: 1.5; }
   .sched-foot { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
 
+  .run-item { border-bottom: 1px solid var(--line); padding: 10px 0; }
+  .run-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .run-item:first-child { padding-top: 2px; }
+  .run-summary { display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; }
+  .run-left { min-width: 0; }
+  .run-title { font-size: 13.6px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .run-sub { font-size: 11.8px; color: var(--muted); margin-top: 2px; }
+  .run-right { text-align: right; flex-shrink: 0; }
+  .run-pace { font-size: 14px; font-weight: 700; color: var(--text); }
+  .run-hr { font-size: 11.5px; color: var(--muted); }
+  .run-laps-drawer { display: none; margin-top: 9px; padding: 8px 10px; background: var(--surface-subtle); border-radius: 8px; border: 1px solid var(--line); }
+  .run-laps-drawer.open { display: block; }
+
+  /* Training Zone Cards & Shoe Progress */
+  .zone-row { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .zone-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .zone-row:first-child { padding-top: 0; }
+  .zone-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .zone-name { font-size: 13.6px; font-weight: 700; color: var(--text); }
+  .zone-pace { font-size: 14px; font-weight: 700; color: var(--accent); }
+  .zone-meta { font-size: 11.8px; color: var(--muted); margin-top: 2px; }
+  .zone-desc { font-size: 12.5px; color: var(--text-2); margin-top: 3px; }
+
+  .shoe-card { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .shoe-card:last-child { border-bottom: none; padding-bottom: 0; }
+  .shoe-card:first-child { padding-top: 0; }
+  .shoe-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 13.2px; margin-bottom: 5px; }
+
+  /* Modals */
   .modal-bg {
     display: none; position: fixed; inset: 0; z-index: 90;
     background: rgba(0,0,0,0.55); align-items: center; justify-content: center; padding: 16px;
@@ -237,7 +329,7 @@
 <div id="pat-modal" class="modal-bg">
   <div class="modal-card">
     <div style="font-size:15.5px;font-weight:700;">开启一键云端实时刷新</div>
-    <div style="font-size:12.5px;color:var(--muted);margin-top:5px;">首次点击刷新需输入你的 GitHub Fine-grained Token（仅保存在本机浏览器 localStorage，不上传任何服务器），之后每次点击将 40 秒内从佳明云端拉取实时数据。</div>
+    <div style="font-size:12.5px;color:var(--muted);margin-top:5px;">首次点击需输入 GitHub Fine-grained Token（仅保存在手机本机浏览器，不上传任何服务器），之后每次点击约 45 秒内从佳明云端同步最新数据。</div>
     <input id="pat-input" type="password" placeholder="github_pat_..." autocomplete="off">
     <div class="modal-actions">
       <button class="btn-ghost" onclick="closePatModal()">取消</button>
@@ -251,7 +343,7 @@
     <div class="wrap">
       <div class="mast-top">
         <div>
-          <div class="mast-title">Garmin 训练与生理简报</div>
+          <div class="mast-title">运动表现与恢复看板</div>
           <div class="mast-meta" id="sync-sub">正在加载...</div>
         </div>
         <button id="refresh-btn" class="refresh-btn" onclick="handleLiveRefresh()">
@@ -260,24 +352,25 @@
         </button>
       </div>
       <div id="live-banner" class="live-banner"><span id="live-msg"></span><span id="live-timer"></span></div>
+      <div id="status-strip" class="status-strip strip-green"></div>
       <div class="kpi-grid" id="kpi-grid"></div>
     </div>
   </header>
 
   <nav class="nav-bar">
     <div class="nav-inner">
-      <button class="tab-btn active" data-tab="p-coach">教练复盘</button>
-      <button class="tab-btn" data-tab="p-hrv">HRV与恢复</button>
-      <button class="tab-btn" data-tab="p-dist">能力与雷达</button>
-      <button class="tab-btn" data-tab="p-plan">课表与跑鞋</button>
+      <button class="tab-btn active" data-tab="p-overview">今日概览</button>
+      <button class="tab-btn" data-tab="p-recovery">恢复与风险</button>
+      <button class="tab-btn" data-tab="p-training">课表与记录</button>
+      <button class="tab-btn" data-tab="p-perf">水平与配速</button>
     </div>
   </nav>
 
   <main class="main">
-    <div id="p-coach" class="pane active"></div>
-    <div id="p-hrv" class="pane"></div>
-    <div id="p-dist" class="pane"></div>
-    <div id="p-plan" class="pane"></div>
+    <div id="p-overview" class="pane active"></div>
+    <div id="p-recovery" class="pane"></div>
+    <div id="p-training" class="pane"></div>
+    <div id="p-perf" class="pane"></div>
   </main>
 </div>
 
@@ -304,6 +397,12 @@ function fmtPaceSec(sec) {
   const m = Math.floor(sec / 60), s = Math.round(sec % 60);
   return s === 60 ? `${m+1}:00` : `${m}:${String(s).padStart(2, "0")}`;
 }
+function fmtLapDur(sec) {
+  if (!sec || sec <= 0) return "-";
+  if (sec < 95) return `${sec.toFixed(1)}s`;
+  const m = Math.floor(sec / 60), s = sec - m * 60;
+  return `${m}:${s < 10 ? "0" : ""}${s.toFixed(0)}`;
+}
 function fmtCnTime(ms) {
   const d = new Date(ms + 8 * 3600 * 1000);
   const mm = String(d.getUTCMonth() + 1).padStart(2, "0");
@@ -315,7 +414,7 @@ function fmtCnTime(ms) {
 function stripLatex(txt) {
   return String(txt || "")
     .replace(/\$\$([\s\S]*?)\$\$/g, "")
-    .replace(/\$([^$]+)\$/g, (_, inner) => inner.replace(/\\text\{([^}]*)\}/g, "$1").replace(/\\times/g, "×").replace(/R\^2/g, "R²").replace(/[{}]/g, "").trim());
+    .replace(/\$([^$]+)\$/g, (_, inner) => inner.replace(/\\text\{([^}]*)\}/g, "$1").replace(/\\times/g, "×").replace(/[{}]/g, "").trim());
 }
 function fmtInline(t) {
   return esc(stripLatex(t)).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/`([^`]+)`/g, "$1");
@@ -323,32 +422,65 @@ function fmtInline(t) {
 function renderMarkdown(md) {
   if (!md) return "<p>暂无分析内容</p>";
   const lines = stripLatex(md).split(/\r?\n/);
-  let html = "", inUl = false, inOl = false;
-  const close = () => { if (inUl) { html += "</ul>"; inUl = false; } if (inOl) { html += "</ol>"; inOl = false; } };
-  for (let i = 0; i < lines.length; i++) {
-    const l = lines[i].trim();
+  let html = "", inUl = false;
+  const close = () => { if (inUl) { html += "</ul>"; inUl = false; } };
+  for (const raw of lines) {
+    const l = raw.trim();
     if (!l) { close(); continue; }
-    if (/^[-*_]{3,}$/.test(l)) { close(); html += "<hr>"; continue; }
-    if (l.startsWith("#### ")) { close(); html += `<h3>${fmtInline(l.slice(5))}</h3>`; }
-    else if (l.startsWith("### ")) { close(); html += `<h3>${fmtInline(l.slice(4))}</h3>`; }
-    else if (l.startsWith("## ")) { close(); html += `<h2>${fmtInline(l.slice(3))}</h2>`; }
-    else if (l.startsWith("# ")) { close(); html += `<h1>${fmtInline(l.slice(2))}</h1>`; }
-    else if (/^[-*▸•]\s+/.test(l)) {
-      if (inOl) { html += "</ol>"; inOl = false; }
+    if (l.startsWith("### ") || l.startsWith("## ") || l.startsWith("# ")) {
+      close();
+      html += `<h3>${fmtInline(l.replace(/^#+\s+/, ""))}</h3>`;
+    } else if (/^[-*▸•]\s+/.test(l)) {
       if (!inUl) { html += "<ul>"; inUl = true; }
       html += `<li>${fmtInline(l.replace(/^[-*▸•]\s+/, ""))}</li>`;
-    } else if (/^\d+\.\s+/.test(l)) {
-      if (inUl) { html += "</ul>"; inUl = false; }
-      if (!inOl) { html += "<ol>"; inOl = true; }
-      html += `<li>${fmtInline(l.replace(/^\d+\.\s+/, ""))}</li>`;
-    } else { close(); html += `<p>${fmtInline(l)}</p>`; }
+    } else {
+      close();
+      html += `<p>${fmtInline(l)}</p>`;
+    }
   }
   close();
   return html;
 }
 
+function renderLapTable(laps, onlyHighlights = false) {
+  if (!laps || !laps.length) return "";
+  let rows = laps;
+  if (onlyHighlights && laps.length > 7) {
+    const work = laps.filter(l => l.k === "ACT" || l.k === "INT");
+    if (work.length >= 2) rows = work;
+  }
+  const trs = rows.map(l => {
+    const isWork = l.k === "ACT" || l.k === "INT";
+    const distStr = l.m >= 1000 && l.m % 100 === 0 ? `${(l.m/1000).toFixed(1)}k` : `${l.m}m`;
+    return `<tr class="${isWork ? "lap-work" : ""}">
+      <td>L${l.i} <span style="color:var(--muted);font-size:11px;">${esc(l.t)}</span></td>
+      <td><strong>${distStr}</strong></td>
+      <td><strong>${fmtLapDur(l.s)}</strong></td>
+      <td>${esc(l.p)}/km</td>
+      <td>${l.hr ?? "-"}${l.mx ? `<span style="color:var(--muted);font-size:10.8px;">/${l.mx}</span>` : ""}</td>
+      <td>${l.gct ? l.gct + "ms" : (l.cad ? l.cad + "spm" : "-")}</td>
+    </tr>`;
+  }).join("");
+  return `<div class="tbl-wrap"><table><thead><tr><th>分段</th><th>距离</th><th>用时</th><th>配速</th><th>均/峰HR</th><th>触地</th></tr></thead><tbody>${trs}</tbody></table></div>`;
+}
+
+function toggleAllLatestLaps(btn) {
+  const shortBox = document.getElementById("latest-laps-short");
+  const fullBox = document.getElementById("latest-laps-full");
+  if (!shortBox || !fullBox) return;
+  const showingFull = fullBox.style.display === "block";
+  fullBox.style.display = showingFull ? "none" : "block";
+  shortBox.style.display = showingFull ? "block" : "none";
+  btn.textContent = showingFull ? btn.dataset.moreTxt : "收起间休与热身冷身段";
+}
+
+function toggleRunDrawer(idx) {
+  const el = document.getElementById("run-drawer-" + idx);
+  if (el) el.classList.toggle("open");
+}
+
 // =====================================================================
-// NATIVE INTERACTIVE TOUCH-SVG CHART RENDERERS (Retina + Dark Mode)
+// NATIVE INTERACTIVE TOUCH-SVG CHART RENDERERS
 // =====================================================================
 function attachScrub(svgEl, readoutEl, items, xMapper, onRead) {
   if (!svgEl || !items.length) return;
@@ -377,7 +509,7 @@ function draw36hHrvChart(containerId, hrvData) {
   const pts = hrvData?.pts || [], bb = hrvData?.bb || [], runs = hrvData?.runs || [];
   if (!el || !pts.length) return;
 
-  const W = 680, H = 245, PL = 36, PR = 34, PT = 14, PB = 26;
+  const W = 680, H = 240, PL = 36, PR = 34, PT = 14, PB = 26;
   const cw = W - PL - PR, ch = H - PT - PB;
   const tMin = Math.min(pts[0][0], bb.length ? bb[0][0] : pts[0][0]);
   const tMax = Math.max(pts[pts.length - 1][0], bb.length ? bb[bb.length - 1][0] : pts[pts.length - 1][0]);
@@ -386,7 +518,6 @@ function draw36hHrvChart(containerId, hrvData) {
   const yHrv = v => PT + ch - (Math.min(145, Math.max(0, v)) / 145) * ch;
   const yBb = v => PT + ch - (Math.min(105, Math.max(0, v)) / 105) * ch;
 
-  // Build segmented paths (break on gaps > 28 min)
   function segPath(filterSrc) {
     let d = "", prevTs = null;
     for (const p of pts) {
@@ -397,9 +528,7 @@ function draw36hHrvChart(containerId, hrvData) {
     }
     return d;
   }
-  // Confidence band for daytime HRV
-  let bandPaths = "";
-  let seg = [];
+  let bandPaths = "", seg = [];
   const flushBand = () => {
     if (seg.length >= 2) {
       const top = seg.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p[0]).toFixed(1)},${yHrv(p[4]).toFixed(1)}`).join("");
@@ -417,9 +546,7 @@ function draw36hHrvChart(containerId, hrvData) {
   flushBand();
 
   let bbPath = "";
-  bb.forEach((b, i) => {
-    bbPath += `${i === 0 ? "M" : "L"}${xOf(b[0]).toFixed(1)},${yBb(b[1]).toFixed(1)}`;
-  });
+  bb.forEach((b, i) => { bbPath += `${i === 0 ? "M" : "L"}${xOf(b[0]).toFixed(1)},${yBb(b[1]).toFixed(1)}`; });
 
   let runRects = "";
   for (const r of runs) {
@@ -439,12 +566,11 @@ function draw36hHrvChart(containerId, hrvData) {
   }
   for (let i = 0; i <= 4; i++) {
     const ts = tMin + (span * i) / 4;
-    const x = xOf(ts).toFixed(1);
-    grid += `<text x="${x}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--muted)">${fmtCnTime(ts).slice(6)}</text>`;
+    grid += `<text x="${xOf(ts).toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--muted)">${fmtCnTime(ts).slice(6)}</text>`;
   }
 
   el.innerHTML = `
-    <div class="vchart-readout" id="${containerId}-ro"><span>手指划动图表查看任意时刻精确 HRV 与身体电量</span></div>
+    <div class="vchart-readout" id="${containerId}-ro"><span>手指划动查看任意时刻 HRV 与身体电量</span></div>
     <svg class="vchart-svg" viewBox="0 0 ${W} ${H}">
       ${grid}${runRects}${bandPaths}
       <path d="${bbPath}" fill="none" stroke="var(--violet)" stroke-width="1.8" stroke-dasharray="5 3" opacity="0.85"/>
@@ -454,14 +580,14 @@ function draw36hHrvChart(containerId, hrvData) {
       <circle class="scrub-dot" cx="${PL}" cy="${PT}" r="4.5" fill="var(--sky)" stroke="var(--surface)" stroke-width="1.5" opacity="0"/>
     </svg>
     <div class="vchart-legend">
-      <span><i class="leg-dot" style="background:var(--green)"></i>夜间实测 HRV</span>
-      <span><i class="leg-dot" style="background:var(--sky)"></i>日间校准 HRV（含置信带）</span>
+      <span><i class="leg-dot" style="background:var(--green)"></i>睡眠实测 HRV</span>
+      <span><i class="leg-dot" style="background:var(--sky)"></i>白天状态估算</span>
       <span><i class="leg-dot" style="background:var(--violet)"></i>身体电量（右轴）</span>
+      <span><i class="leg-dot" style="background:#f97316"></i>跑步时段</span>
     </div>`;
 
   const validPts = pts.filter(p => p[1] != null);
-  const svg = el.querySelector("svg"), ro = document.getElementById(`${containerId}-ro`);
-  attachScrub(svg, ro, validPts, i => xOf(validPts[i][0]), (idx, cx, dot) => {
+  attachScrub(el.querySelector("svg"), document.getElementById(`${containerId}-ro`), validPts, i => xOf(validPts[i][0]), (idx, cx, dot) => {
     const p = validPts[idx];
     const nearestBb = bb.reduce((a, b) => Math.abs(b[0] - p[0]) < Math.abs(a[0] - p[0]) ? b : a, bb[0] || [0, "-"]);
     if (dot) {
@@ -470,8 +596,8 @@ function draw36hHrvChart(containerId, hrvData) {
       dot.setAttribute("fill", p[2] === 0 ? "var(--green)" : "var(--sky)");
       dot.setAttribute("opacity", "1");
     }
-    const tag = p[2] === 0 ? "夜间实测" : "日间校准";
-    return `<span><strong>${fmtCnTime(p[0])}</strong> · ${tag} HRV <strong>${p[1]} ms</strong></span><span>电量 <strong>${nearestBb[1]}</strong>${p[5] != null ? " · 压力 " + p[5] : ""}</span>`;
+    const tag = p[2] === 0 ? "睡眠实测" : "白天估算";
+    return `<span><strong>${fmtCnTime(p[0])}</strong> · ${tag} <strong>${p[1]} ms</strong></span><span>电量 <strong>${nearestBb[1]}</strong>${p[5] != null ? " · 压力 " + p[5] : ""}</span>`;
   });
 }
 
@@ -479,7 +605,7 @@ function drawHrrChart(containerId, hrrVec) {
   const el = document.getElementById(containerId);
   const curves = hrrVec?.curves || [];
   if (!el || !curves.length) return;
-  const W = 680, H = 215, PL = 38, PR = 18, PT = 14, PB = 26;
+  const W = 680, H = 210, PL = 38, PR = 18, PT = 14, PB = 26;
   const cw = W - PL - PR, ch = H - PT - PB;
   const allHrs = curves.flatMap(c => c.pts.map(p => p[1]));
   const yMin = Math.max(55, Math.floor((Math.min(...allHrs) - 8) / 10) * 10);
@@ -509,7 +635,7 @@ function drawHrrChart(containerId, hrrVec) {
   });
 
   el.innerHTML = `
-    <div class="vchart-readout"><span>最近 5 次跑后 0–15 分钟心率回落轨迹（粗蓝线为最新一次）</span></div>
+    <div class="vchart-readout"><span>最近 5 次停表后 0–15 分钟心率回落轨迹（粗线为最新一次）</span></div>
     <svg class="vchart-svg" viewBox="0 0 ${W} ${H}">${grid}${paths}</svg>
     <div class="vchart-legend">${leg}</div>`;
 }
@@ -517,14 +643,14 @@ function drawHrrChart(containerId, hrrVec) {
 function drawAllDistanceChart(containerId, preds) {
   const el = document.getElementById(containerId);
   if (!el || !preds?.length) return;
-  const W = 680, H = 220, PL = 44, PR = 18, PT = 14, PB = 28;
+  const W = 680, H = 215, PL = 44, PR = 18, PT = 14, PB = 28;
   const cw = W - PL - PR, ch = H - PT - PB;
   const pCur = preds.map(p => (p.current_sec / p.meters) * 1000);
   const p4w = preds.map(p => (p.target_4w_sec / p.meters) * 1000);
   const p8w = preds.map(p => (p.target_8w_sec / p.meters) * 1000);
   const pMin = Math.min(...p8w) - 10, pMax = Math.max(...pCur) + 12;
   const xOf = i => PL + (i / (preds.length - 1)) * cw;
-  const yOf = sec => PT + ((sec - pMin) / Math.max(10, pMax - pMin)) * ch; // Faster (lower sec) at top!
+  const yOf = sec => PT + ((sec - pMin) / Math.max(10, pMax - pMin)) * ch;
 
   let grid = "";
   for (let i = 0; i <= 4; i++) {
@@ -543,21 +669,20 @@ function drawAllDistanceChart(containerId, preds) {
   };
 
   el.innerHTML = `
-    <div class="vchart-readout" id="${containerId}-ro"><span>点击或划动距离节点对比当前与 4/8 周目标配速</span></div>
+    <div class="vchart-readout" id="${containerId}-ro"><span>点击或划动距离节点对比当前水平与 4/8 周目标</span></div>
     <svg class="vchart-svg" viewBox="0 0 ${W} ${H}">
       ${grid}${line(pCur, "var(--accent)")}${line(p4w, "var(--green)", "5 3")}${line(p8w, "#e11d48", "2 3")}
       <line class="scrub-line" x1="${PL}" x2="${PL}" y1="${PT}" y2="${PT+ch}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>
     </svg>
     <div class="vchart-legend">
-      <span><i class="leg-dot" style="background:var(--accent)"></i>当前评估</span>
+      <span><i class="leg-dot" style="background:var(--accent)"></i>当前水平</span>
       <span><i class="leg-dot" style="background:var(--green)"></i>4 周目标</span>
       <span><i class="leg-dot" style="background:#e11d48"></i>8 周目标</span>
     </div>`;
 
-  const svg = el.querySelector("svg"), ro = document.getElementById(`${containerId}-ro`);
-  attachScrub(svg, ro, preds, xOf, idx => {
+  attachScrub(el.querySelector("svg"), document.getElementById(`${containerId}-ro`), preds, xOf, idx => {
     const p = preds[idx];
-    return `<span><strong>${esc(p.distance)}</strong> · 当前 <strong>${esc(p.current_time)}</strong> (${esc(p.current_pace)})</span><span>4周 ${esc(p.target_4w_time)} · 8周 <strong style="color:var(--green)">${esc(p.target_8w_time)}</strong></span>`;
+    return `<span><strong>${esc(p.distance)}</strong> · 当前 <strong>${esc(p.current_time)}</strong> (${esc(p.current_pace)}/km)</span><span>4周 ${esc(p.target_4w_time)} · 8周 <strong style="color:var(--green)">${esc(p.target_8w_time)}</strong></span>`;
   });
 }
 
@@ -565,7 +690,7 @@ function drawRadarSvg(containerId, radar) {
   const el = document.getElementById(containerId);
   const dims = radar?.dimensions || [];
   if (!el || !dims.length) return;
-  const W = 320, H = 250, cx = 160, cy = 128, R = 82;
+  const W = 320, H = 240, cx = 160, cy = 124, R = 80;
   const n = dims.length;
   const col = radar.level === "GREEN" ? "var(--green)" : (radar.level === "YELLOW" ? "var(--amber)" : "var(--red)");
   const pt = (i, r) => {
@@ -582,10 +707,10 @@ function drawRadarSvg(containerId, radar) {
     const [x, y] = pt(i, R);
     const [lx, ly] = pt(i, R + 22);
     spokes += `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--line)"/>`;
-    labels += `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-size="10.5" fill="var(--text-2)">${esc(d.name.split(" (")[0])}</text>`;
+    labels += `<text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-size="10.2" fill="var(--text-2)">${esc(d.name.split(" (")[0])}</text>`;
   });
   const poly = dims.map((d, i) => pt(i, R * (Math.min(20, d.score_20) / 20)).map(v => v.toFixed(1)).join(",")).join(" ");
-  el.innerHTML = `<svg class="vchart-svg" style="max-width:330px;margin:0 auto;" viewBox="0 0 ${W} ${H}">${rings}${spokes}<polygon points="${poly}" fill="${col}" fill-opacity="0.22" stroke="${col}" stroke-width="2.2"/>${labels}</svg>`;
+  el.innerHTML = `<svg class="vchart-svg" style="max-width:320px;margin:0 auto;" viewBox="0 0 ${W} ${H}">${rings}${spokes}<polygon points="${poly}" fill="${col}" fill-opacity="0.22" stroke="${col}" stroke-width="2.2"/>${labels}</svg>`;
 }
 
 function drawWeeklyEfChart(containerId, weekly) {
@@ -608,19 +733,20 @@ function drawWeeklyEfChart(containerId, weekly) {
     xLbls += `<text x="${xC(i).toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="10.2" fill="var(--muted)">${esc(w.w)}</text>`;
     if (w.ef) efPath += `${efPath ? "L" : "M"}${xC(i).toFixed(1)},${yEf(w.ef).toFixed(1)}`;
   });
-  let efDots = weekly.map((w, i) => w.ef ? `<circle cx="${xC(i).toFixed(1)}" cy="${yEf(w.ef).toFixed(1)}" r="3.5" fill="var(--green)"/>` : "").join("");
+  const efDots = weekly.map((w, i) => w.ef ? `<circle cx="${xC(i).toFixed(1)}" cy="${yEf(w.ef).toFixed(1)}" r="3.5" fill="var(--green)"/>` : "").join("");
 
   el.innerHTML = `
-    <div class="vchart-readout" id="${containerId}-ro"><span>划动查看每周跑量、训练负荷与平均有氧效率 EF</span></div>
+    <div class="vchart-readout" id="${containerId}-ro"><span>划动查看每周跑量、轻松跑占比与同心率效率</span></div>
     <svg class="vchart-svg" viewBox="0 0 ${W} ${H}">
       ${bars}<path d="${efPath}" fill="none" stroke="var(--green)" stroke-width="2.2"/>${efDots}${xLbls}
       <line class="scrub-line" x1="${PL}" x2="${PL}" y1="${PT}" y2="${PT+ch}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>
     </svg>
-    <div class="vchart-legend"><span><i class="leg-dot" style="background:var(--accent)"></i>周跑量 (km)</span><span><i class="leg-dot" style="background:var(--green)"></i>周均有效效率 EF</span></div>`;
+    <div class="vchart-legend"><span><i class="leg-dot" style="background:var(--accent)"></i>周跑量 (km)</span><span><i class="leg-dot" style="background:var(--green)"></i>同心率有氧效率（越高越省力）</span></div>`;
 
   attachScrub(el.querySelector("svg"), document.getElementById(`${containerId}-ro`), weekly, xC, idx => {
     const w = weekly[idx];
-    return `<span><strong>${esc(w.w)} 周</strong> · 跑量 <strong>${w.km} km</strong>（${w.runs}次）</span><span>总负荷 <strong>${w.load}</strong> · EF <strong>${w.ef ?? "-"}</strong></span>`;
+    const zTxt = w.z12_pct != null ? ` · 轻松跑占 <strong>${w.z12_pct}%</strong>` : "";
+    return `<span><strong>${esc(w.w)} 周</strong> · <strong>${w.km} km</strong>（${w.runs}次）${zTxt}</span><span>负荷 <strong>${w.load}</strong> · 效率 <strong>${w.ef ?? "-"}</strong></span>`;
   });
 }
 
@@ -649,17 +775,17 @@ function drawWellness30dChart(containerId, days) {
   });
   const ref75 = ySl(7.5).toFixed(1);
   el.innerHTML = `
-    <div class="vchart-readout" id="${containerId}-ro"><span>划动查看近 30 天睡眠时长、深睡与夜间 HRV 走势</span></div>
+    <div class="vchart-readout" id="${containerId}-ro"><span>划动查看近 30 天睡眠时长与夜间 HRV 走势</span></div>
     <svg class="vchart-svg" viewBox="0 0 ${W} ${H}">
       <line x1="${PL}" x2="${PL+cw}" y1="${ref75}" y2="${ref75}" stroke="var(--green)" stroke-dasharray="4 3" opacity="0.5"/>
       ${bars}<path d="${path}" fill="none" stroke="var(--green)" stroke-width="2.2"/>${lbls}
       <line class="scrub-line" x1="${PL}" x2="${PL}" y1="${PT}" y2="${PT+ch}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>
     </svg>
-    <div class="vchart-legend"><span><i class="leg-dot" style="background:var(--sky)"></i>睡眠时长（虚线 7.5h）</span><span><i class="leg-dot" style="background:var(--green)"></i>夜间 HRV (ms)</span></div>`;
+    <div class="vchart-legend"><span><i class="leg-dot" style="background:var(--sky)"></i>睡眠时长（虚线 7.5h 建议线）</span><span><i class="leg-dot" style="background:var(--green)"></i>夜间 HRV (ms)</span></div>`;
 
   attachScrub(el.querySelector("svg"), document.getElementById(`${containerId}-ro`), days, xC, idx => {
     const d = days[idx];
-    return `<span><strong>${esc(d.d)}</strong> · 睡眠 <strong>${d.sl ?? "-"}h</strong>（深睡 ${d.dp}h）</span><span>HRV <strong>${d.hrv ?? "-"} ms</strong> · RHR ${d.rhr ?? "-"}</span>`;
+    return `<span><strong>${esc(d.d)}</strong> · 睡眠 <strong>${d.sl ?? "-"}h</strong>（深睡 ${d.dp}h）</span><span>HRV <strong>${d.hrv ?? "-"} ms</strong> · 静息心率 ${d.rhr ?? "-"}</span>`;
   });
 }
 
@@ -667,7 +793,7 @@ function drawBiomechChart(containerId, runs) {
   const el = document.getElementById(containerId);
   const st = (runs || []).filter(r => r.st === 1 && r.gct && r.cad);
   if (!el || !st.length) return;
-  const W = 680, H = 200, PL = 38, PR = 36, PT = 14, PB = 26;
+  const W = 680, H = 195, PL = 38, PR = 36, PT = 14, PB = 26;
   const cw = W - PL - PR, ch = H - PT - PB;
   const xOf = i => PL + (i / Math.max(1, st.length - 1)) * cw;
   const gMin = Math.min(...st.map(r => r.gct)) - 5, gMax = Math.max(...st.map(r => r.gct)) + 5;
@@ -684,190 +810,314 @@ function drawBiomechChart(containerId, runs) {
     }
   });
   el.innerHTML = `
-    <div class="vchart-readout" id="${containerId}-ro"><span>划动查看稳态跑触地时间 (GCT) 与步频演进</span></div>
+    <div class="vchart-readout" id="${containerId}-ro"><span>划动查看日常慢跑触地时间与步频变化</span></div>
     <svg class="vchart-svg" viewBox="0 0 ${W} ${H}">
       <path d="${pG}" fill="none" stroke="var(--violet)" stroke-width="2.2"/>
       <path d="${pC}" fill="none" stroke="var(--green)" stroke-width="2"/>${lbls}
       <line class="scrub-line" x1="${PL}" x2="${PL}" y1="${PT}" y2="${PT+ch}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>
     </svg>
-    <div class="vchart-legend"><span><i class="leg-dot" style="background:var(--violet)"></i>触地时间 GCT (ms，越低越轻快)</span><span><i class="leg-dot" style="background:var(--green)"></i>平均步频 (spm)</span></div>`;
+    <div class="vchart-legend"><span><i class="leg-dot" style="background:var(--violet)"></i>触地时间 (ms，越低越轻快)</span><span><i class="leg-dot" style="background:var(--green)"></i>步频 (步/分)</span></div>`;
 
   attachScrub(el.querySelector("svg"), document.getElementById(`${containerId}-ro`), st, xOf, idx => {
     const r = st[idx];
-    return `<span><strong>${esc(r.d)}</strong> · ${r.km}km @ ${fmtPaceSec(r.p)}/km</span><span>步频 <strong>${r.cad}</strong> · 触地 <strong>${r.gct} ms</strong>${r.dec != null ? " · 解耦 " + r.dec + "%" : ""}</span>`;
+    return `<span><strong>${esc(r.d)}</strong> · ${r.km}km @ ${fmtPaceSec(r.p)}/km</span><span>步频 <strong>${r.cad}</strong> · 触地 <strong>${r.gct} ms</strong>${r.dec != null ? " · 心率漂移 " + r.dec + "%" : ""}</span>`;
   });
 }
 
 // =====================================================================
-// RENDER ENTIRE DASHBOARD
+// RENDER 4 PROFESSIONAL SECTIONS
 // =====================================================================
+function roleClass(role) {
+  if (["interval", "pyramid", "test"].includes(role)) return "role-i";
+  if (["threshold", "threshold_plus_speed", "fartlek"].includes(role)) return "role-q";
+  if (role === "long") return "role-l";
+  return "role-e";
+}
+function roleLabel(role) {
+  const m = {
+    recovery: "恢复慢跑", easy: "轻松慢跑", long: "长距离慢跑",
+    threshold: "阈值课", threshold_plus_speed: "阈值+快步频",
+    pyramid: "操场金字塔", interval: "间歇课", fartlek: "变速跑", test: "测验"
+  };
+  return m[role] || "计划课";
+}
+
 function renderDashboard(d) {
   const k = d.kpis || {}, rad = d.injury_radar || {}, ins = d.section_insights || {}, lt = d.lt_analysis || {};
+  const v = d.vector || {};
   const radCls = rad.level === "GREEN" ? "pill-green" : (rad.level === "YELLOW" ? "pill-amber" : "pill-red");
-  const radTxt = rad.level === "GREEN" ? "安全" : (rad.level === "YELLOW" ? "注意" : "高危");
-  const vo2Delta = Number(k.vo2_delta || 0);
-  const vo2Sub = vo2Delta > 0 ? `较初期 +${vo2Delta.toFixed(1)} · 持续提升` : "有氧摄氧能力基准";
+  const stripCls = rad.level === "GREEN" ? "strip-green" : (rad.level === "YELLOW" ? "strip-amber" : "strip-red");
 
   document.getElementById("sync-sub").textContent =
     `更新于 ${(d.generated_at || "").slice(0, 16)} · 累计 ${k.total_runs || 0} 次 / ${k.total_km || 0} km`;
 
-  document.getElementById("kpi-grid").innerHTML = `
-    <div class="kpi"><div class="kpi-label">最大摄氧量 VO₂Max</div><div class="kpi-value">${esc(k.vo2max)}</div><div class="kpi-sub">${esc(vo2Sub)}</div></div>
-    <div class="kpi"><div class="kpi-label">有效乳酸阈值</div><div class="kpi-value">${esc(k.lt_pace)}</div><div class="kpi-sub">${esc(lt.fused_lt_hr ?? k.lt_hr)} bpm · ${esc(lt.fused_ftp_w ?? k.ftp_w)} W</div></div>
-    <div class="kpi"><div class="kpi-label">全天候 HRV (夜 / 日)</div><div class="kpi-value">${esc(k.hrv_night ?? "-")} / ${esc(k.hrv_day_est ?? "-")} ms</div><div class="kpi-sub">静息 ${esc(k.rhr ?? "-")} bpm · 电量 ${esc(k.bb_now ?? k.bb_high ?? "-")}</div></div>
-    <div class="kpi"><div class="kpi-label">伤病风险雷达</div><div class="kpi-value">${esc(rad.risk_score_100 ?? "-")} / 100</div><div class="kpi-sub"><span class="pill ${radCls}">${radTxt}</span></div></div>`;
+  const stripEl = document.getElementById("status-strip");
+  stripEl.className = `status-strip ${stripCls}`;
+  stripEl.innerHTML = `<span class="status-dot"></span><span><strong>疲劳与风险 ${esc(rad.risk_score_100 ?? "-")}/100</strong> · ${esc(rad.summary_badge || "身体状态正常")}</span>`;
 
-  // --- Tab 1: Coach, Next Workout, 14d Progression, Compliance, Weekly EF ---
-  const nxt = (d.upcoming_schedule || [])[0], ai = d.ai_coach || {};
-  const p14 = d.progression_14d || {}, comp = (d.plan_compliance || {}).latest || {};
+  const curWeek = (v.weekly || [])[v.weekly.length - 1] || { km: 0, runs: 0, z12_pct: null };
+  const vo2Delta = Number(k.vo2_delta || 0);
+  document.getElementById("kpi-grid").innerHTML = `
+    <div class="kpi"><div class="kpi-label">睡眠 HRV / 身体电量</div><div class="kpi-value">${esc(k.hrv_night ?? "-")} ms · 电量 ${esc(k.bb_now ?? k.bb_high ?? "-")}</div><div class="kpi-sub">静息心率 ${esc(k.rhr ?? "-")} bpm${k.sleep_h ? " · 睡眠 " + k.sleep_h + "h" : ""}</div></div>
+    <div class="kpi"><div class="kpi-label">本周已跑</div><div class="kpi-value">${esc(curWeek.km)} km <span style="font-size:12.5px;font-weight:500;color:var(--muted);">(${esc(curWeek.runs)}次)</span></div><div class="kpi-sub">${curWeek.z12_pct != null ? "轻松跑占比 " + curWeek.z12_pct + "%" : "保持 85% 轻松跑节奏"}</div></div>
+    <div class="kpi"><div class="kpi-label">乳酸阈值配速</div><div class="kpi-value">${esc(k.lt_pace)}</div><div class="kpi-sub">阈值心率 ${esc(lt.fused_lt_hr ?? k.lt_hr)} bpm · ${esc(lt.fused_ftp_w ?? k.ftp_w)} W</div></div>
+    <div class="kpi"><div class="kpi-label">最大摄氧量 VO₂Max</div><div class="kpi-value">${esc(k.vo2max)}</div><div class="kpi-sub">${vo2Delta > 0 ? `较初期 +${vo2Delta.toFixed(1)} · 稳步提升` : "心肺有氧上限指标"}</div></div>`;
+
+  // =====================================================================
+  // TAB 1: 今日概览 (Coach Brief + Next Session + Latest Session Scorecard + 14d Delta)
+  // =====================================================================
+  const ai = d.ai_coach || {}, nxt = (d.upcoming_schedule || [])[0];
+  const latestRun = (d.recent_runs || [])[0], comp = (d.plan_compliance || {}).latest || {};
+  const p14 = d.progression_14d || {};
+
+  let briefBody = "";
+  if (ai.verdict || (ai.pros && ai.pros.length) || (ai.next_action && ai.next_action.length)) {
+    briefBody = `
+      ${ai.headline ? `<div class="debrief-headline">${esc(ai.headline)}</div>` : ""}
+      ${ai.verdict ? `<div class="debrief-verdict">${esc(ai.verdict)}</div>` : ""}
+      <div class="debrief-grid">
+        ${(ai.pros && ai.pros.length) ? `<div class="db-block good"><div class="db-label">亮点与积极信号</div><ul class="db-list">${ai.pros.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+        ${(ai.cons && ai.cons.length) ? `<div class="db-block warn"><div class="db-label">需要留意的细节</div><ul class="db-list">${ai.cons.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+        ${(ai.next_action && ai.next_action.length) ? `<div class="db-block next"><div class="db-label">下一步怎么练</div><ul class="db-list">${ai.next_action.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
+      </div>`;
+  } else {
+    briefBody = `
+      ${ai.headline ? `<div class="debrief-headline">${esc(ai.headline)}</div>` : ""}
+      <div class="prose">${renderMarkdown(ai.full_markdown || ai.bark_body)}</div>`;
+  }
+
+  let overviewHtml = `
+    <div class="card">
+      <div class="card-head"><span class="card-title">主教练简报</span><span class="pill pill-neutral">${esc((ai.date || "").slice(5) || "最新")}</span></div>
+      ${briefBody}
+    </div>`;
+
+  if (nxt) {
+    overviewHtml += `
+      <div class="card">
+        <div class="card-head"><span class="card-title">下一节训练安排</span><span class="pill pill-blue">${esc(nxt.date.slice(5))} ${esc(nxt.weekday)} · ${roleLabel(nxt.role)}</span></div>
+        <div class="focus-box">
+          <div class="focus-name">${esc(nxt.name)}</div>
+          <div class="focus-desc">${esc(nxt.description)}</div>
+          <div class="focus-meta">建议穿鞋：${esc(nxt.shoe)} · 预计里程 ${esc(nxt.dist_km)} km</div>
+        </div>
+      </div>`;
+  }
+
+  if (latestRun) {
+    const isMatchComp = comp.date === latestRun.date;
+    const cScore = isMatchComp ? comp.score_100 : null;
+    const cCls = cScore >= 85 ? "pill-green" : (cScore >= 74 ? "pill-amber" : "pill-red");
+    const laps = latestRun.laps || [];
+    const hasHiddenLaps = laps.length > 7 && laps.some(l => l.k === "ACT" || l.k === "INT") && laps.filter(l => l.k === "ACT" || l.k === "INT").length < laps.length;
+    const moreTxt = `展开全部 ${laps.length} 个分段（含热身/间休/冷身）`;
+
+    overviewHtml += `
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">最近一课成绩单 · ${esc(latestRun.date.slice(5))}</span>
+          ${cScore != null ? `<span class="pill ${cCls}">完成度 ${esc(cScore)}/100</span>` : `<span class="pill pill-neutral">${esc(latestRun.venue)}</span>`}
+        </div>
+        <div style="font-size:14.2px;font-weight:700;margin-bottom:8px;">${esc(latestRun.name)}</div>
+        <div class="session-stats">
+          <div><div class="ss-lbl">距离 / 用时</div><div class="ss-val">${esc(latestRun.dist_km)}k <span style="font-weight:500;font-size:11.5px;color:var(--muted);">${esc(latestRun.dur_min ?? "-")}m</span></div></div>
+          <div><div class="ss-lbl">平均配速</div><div class="ss-val">${esc(latestRun.pace)}/km</div></div>
+          <div><div class="ss-lbl">均 / 峰心率</div><div class="ss-val">${esc(latestRun.avg_hr ?? "-")} <span style="font-weight:500;font-size:11.5px;color:var(--muted);">/${esc(latestRun.max_hr ?? "-")}</span></div></div>
+          <div><div class="ss-lbl">单次负荷</div><div class="ss-val">${esc(latestRun.load)}</div></div>
+        </div>
+        ${isMatchComp && (comp.notes || []).length ? `<ul class="comp-notes">${comp.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
+        ${laps.length ? `
+          <div id="latest-laps-short">${renderLapTable(laps, true)}</div>
+          ${hasHiddenLaps ? `<div id="latest-laps-full" style="display:none;">${renderLapTable(laps, false)}</div><button class="lap-toggle-btn" data-more-txt="${esc(moreTxt)}" onclick="toggleAllLatestLaps(this)">${esc(moreTxt)}</button>` : ""}
+        ` : ""}
+      </div>`;
+  }
+
   const p14Cells = (p14.metrics || []).map(m => `
     <div class="prog-cell">
       <div class="prog-lbl">${esc(m.label)}</div>
       <div class="prog-val">${esc(m.current)}</div>
       <div class="prog-delta delta-${esc(m.trend)}">${esc(m.delta)} <span style="color:var(--muted);font-weight:400;">(前14天 ${esc(m.previous)})</span></div>
     </div>`).join("");
-
-  let coachHtml = "";
-  if (nxt) {
-    coachHtml += `<div class="card">
-      <div class="card-head"><span class="card-title">下一节待执行课表</span><span class="pill pill-blue">${esc(nxt.date)} ${esc(nxt.weekday)}</span></div>
-      <div class="focus-box">
-        <div class="focus-name">${esc(nxt.name)}</div>
-        <div class="focus-desc">${esc(nxt.description)}</div>
-        <div class="focus-meta">建议用鞋：${esc(nxt.shoe)} · 预计里程 ${esc(nxt.dist_km)} km</div>
-      </div>
-    </div>`;
-  }
-  if (comp.score_100 != null) {
-    const cCls = comp.score_100 >= 85 ? "pill-green" : (comp.score_100 >= 72 ? "pill-amber" : "pill-red");
-    coachHtml += `<div class="card">
-      <div class="card-head"><span class="card-title">最近课表执行精准度 · ${esc((comp.date || "").slice(5))}</span><span class="pill ${cCls}">${esc(comp.score_100)} / 100 · ${esc(comp.grade)}</span></div>
-      <div class="prose"><ul>${(comp.notes || []).map(n => `<li>${esc(n)}</li>`).join("")}</ul></div>
-    </div>`;
-  }
-  coachHtml += `
+  overviewHtml += `
     <div class="card">
-      <div class="card-head"><span class="card-title">主教练深度诊断</span><span class="pill pill-neutral">${esc((ai.date || "").slice(5) || "今日")}</span></div>
-      ${ai.headline ? `<div class="headline">${esc(ai.headline)}</div>` : ""}
-      <div class="prose">${renderMarkdown(ai.full_markdown || ai.bark_body)}</div>
-    </div>
-    <div class="card">
-      <div class="card-head"><span class="card-title">14 天周期进步对照</span><span class="pill pill-neutral">${esc(p14.window_label || "近14天 vs 前14天")}</span></div>
+      <div class="card-head"><span class="card-title">近 14 天进步对比</span><span class="pill pill-neutral">${esc(p14.window_label || "近14天 vs 前14天")}</span></div>
       <div class="prog-grid">${p14Cells}</div>
-    </div>
-    <div class="card">
-      <div class="card-head"><span class="card-title">周跑量与有氧效率走势</span></div>
-      ${ins.volume_and_ef ? `<div class="prose" style="margin-bottom:6px;"><p>${esc(ins.volume_and_ef)}</p></div>` : ""}
-      <div id="vc-weekly" class="vchart-box"></div>
     </div>`;
-  document.getElementById("p-coach").innerHTML = coachHtml;
+  document.getElementById("p-overview").innerHTML = overviewHtml;
 
-  // --- Tab 2: HRV, HRR & Sleep ---
+  // =====================================================================
+  // TAB 2: 恢复与风险 (Injury/Fatigue Radar + 36h HRV + HRR + 30d Sleep)
+  // =====================================================================
   const h24 = d.hrv_24h_meta || {}, hrr = d.hrr_analysis || {};
-  const hrrRows = (hrr.history || []).slice().reverse().map(r => `
-    <tr>
-      <td>${esc((r.date || "").slice(5))}</td>
-      <td>${esc((r.name || "").slice(0, 12))}</td>
-      <td>${esc(r.stop_hr ?? "-")}</td>
-      <td><strong>${r.drop_2m != null ? "-" + r.drop_2m : "-"}</strong></td>
-      <td>${r.in_workout_hrr60_best != null ? "-" + r.in_workout_hrr60_best : "-"}</td>
-      <td><strong>${r.effective_recovery_pct != null ? r.effective_recovery_pct + "%" : "-"}</strong></td>
-    </tr>`).join("");
-  document.getElementById("p-hrv").innerHTML = `
-    <div class="card">
-      <div class="card-head"><span class="card-title">近 36 小时全天候 HRV 与身体电量</span><span class="pill pill-blue">夜 ${esc(h24.nocturnal_measured_avg_ms)} / 日 ${esc(h24.daytime_calibrated_avg_ms)} ms</span></div>
-      <div class="prose" style="margin-bottom:6px;"><p>${esc(ins.hrv_36h || "")}</p></div>
-      <div id="vc-hrv36" class="vchart-box"></div>
-    </div>
-    <div class="card">
-      <div class="card-head"><span class="card-title">跑后心率恢复速度 (HRR)</span><span class="pill pill-green">综合基线 ${esc(hrr.baseline_rel_recovery_2m_pct)}%</span></div>
-      <div class="prose" style="margin-bottom:6px;"><p>${esc(ins.hrr || hrr.parasympathetic_grade)}</p></div>
-      <div id="vc-hrr" class="vchart-box"></div>
-      <div class="tbl-wrap"><table><thead><tr><th>日期</th><th>课表</th><th>停表HR</th><th>+2.5m降</th><th>课中60s降</th><th>综合恢复率</th></tr></thead><tbody>${hrrRows}</tbody></table></div>
-    </div>
-    <div class="card">
-      <div class="card-head"><span class="card-title">静息心率、夜间 HRV 与睡眠归因</span></div>
-      ${ins.sleep_rhr ? `<div class="prose" style="margin-bottom:6px;"><p>${esc(ins.sleep_rhr)}</p></div>` : ""}
-      <div id="vc-well" class="vchart-box"></div>
-    </div>`;
-
-  // --- Tab 3: LT Dual-Check, All-Distance, Injury Radar, Zones ---
-  const dp = d.all_distance_profile || {};
-  const predRows = (dp.all_distance_predictions || []).map(p => `
-    <tr><td><strong>${esc(p.distance)}</strong></td><td><strong>${esc(p.current_time)}</strong> (${esc(p.current_pace)})</td><td>${esc(p.target_4w_time)} (${esc(p.target_4w_pace)})</td><td><strong style="color:var(--green);">${esc(p.target_8w_time)}</strong> (${esc(p.target_8w_pace)})</td></tr>`).join("");
   const dimBars = (rad.dimensions || []).map(dm => {
     const pct = Math.min(100, (dm.score_20 / 20) * 100);
     const col = dm.score_20 < 8 ? "#16a34a" : (dm.score_20 <= 13 ? "#d97706" : "#dc2626");
-    return `<div class="dim-item"><div class="dim-top"><div><span class="dim-name">${esc(dm.name)}</span> · <span class="dim-detail">${esc(dm.detail)}</span></div><div class="dim-score">${esc(dm.score_20)} / 20</div></div><div class="track"><div class="fill" style="width:${pct}%;background:${col};"></div></div></div>`;
+    return `<div class="dim-item">
+      <div class="dim-top">
+        <div><div class="dim-name">${esc(dm.name)}</div><div class="dim-detail">${esc(dm.detail)}</div></div>
+        <div class="dim-score">${esc(dm.score_20)} / 20</div>
+      </div>
+      <div class="track"><div class="fill" style="width:${pct}%;background:${col};"></div></div>
+    </div>`;
   }).join("");
-  const zoneRows = Object.values(dp.training_zones || {}).map(z => `
-    <tr><td><strong>${esc(z.name)}</strong></td><td><strong>${esc(z.pace_range)}</strong></td><td>${esc(z.hr_range)}</td><td>${esc(z.power_range)}</td></tr>`).join("");
 
-  document.getElementById("p-dist").innerHTML = `
+  const hrrRows = (hrr.history || []).slice().reverse().slice(0, 8).map(r => {
+    const dropTxt = r.in_workout_hrr60_best != null
+      ? `组间1m -${r.in_workout_hrr60_best}`
+      : (r.drop_2m != null ? `停表2.5m -${r.drop_2m}` : "-");
+    return `<tr>
+      <td>${esc((r.date || "").slice(5))}</td>
+      <td><strong>${esc((r.name || "").replace("武汉市 - ","").replace("武汉市 ","").slice(0, 12))}</strong></td>
+      <td>${esc(r.stop_hr ?? "-")}</td>
+      <td><strong>${esc(dropTxt)}</strong></td>
+      <td>${r.effective_recovery_pct != null ? r.effective_recovery_pct + "%" : "-"}</td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("p-recovery").innerHTML = `
     <div class="card">
-      <div class="card-head"><span class="card-title">乳酸阈值双轨评估（手表实测 × 算法推算）</span><span class="pill pill-blue">融合基准 ${esc(lt.fused_lt_pace || k.lt_pace)}</span></div>
-      <div class="prose" style="margin-bottom:8px;"><p>${esc(lt.diagnosis || "")}</p></div>
-      <div class="tbl-wrap"><table><thead><tr><th>来源</th><th>阈值配速</th><th>心率</th><th>功率</th><th>依据</th></tr></thead><tbody>
-        <tr><td><strong>手表 Firstbeat</strong></td><td>${esc(lt.watch_lt_pace)}</td><td>${esc(lt.watch_lt_hr)} bpm</td><td>${esc(lt.watch_ftp_w)} W</td><td>${esc(lt.watch_updated_date)} 更新</td></tr>
-        <tr><td><strong>算法稳态回归</strong></td><td><strong>${esc(lt.model_lt_pace)}</strong></td><td>${esc(lt.model_lt_hr)} bpm</td><td>${esc(lt.model_ftp_w)} W</td><td>近 28 天 ${esc(lt.valid_laps_analyzed)} 分段</td></tr>
+      <div class="card-head"><span class="card-title">疲劳与受伤风险评估</span><span class="pill ${radCls}">${esc(rad.risk_score_100)} / 100（越低越安全）</span></div>
+      <div class="card-sub">${esc(rad.summary_badge || "")}</div>
+      <div id="vc-radar" class="vchart-box"></div>
+      <div style="margin-top:8px;">${dimBars}</div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">近 36 小时身体恢复与电量</span><span class="pill pill-blue">睡眠 ${esc(h24.nocturnal_measured_avg_ms)} / 白天 ${esc(h24.daytime_calibrated_avg_ms)} ms</span></div>
+      <div class="card-sub">${esc(ins.hrv_36h || "")}</div>
+      <div id="vc-hrv36" class="vchart-box"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">跑后心率平复速度</span><span class="pill pill-green">平时基线 ${esc(hrr.baseline_rel_recovery_2m_pct)}%</span></div>
+      <div class="card-sub">${esc(ins.hrr || "")}</div>
+      <div id="vc-hrr" class="vchart-box"></div>
+      <div class="tbl-wrap"><table><thead><tr><th>日期</th><th>课表</th><th>停表HR</th><th>心率回落</th><th>恢复率</th></tr></thead><tbody>${hrrRows}</tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">近 30 天睡眠与夜间 HRV</span></div>
+      <div class="card-sub">${esc(ins.sleep_rhr || "")}</div>
+      <div id="vc-well" class="vchart-box"></div>
+    </div>`;
+
+  // =====================================================================
+  // TAB 3: 课表与记录 (2-Week Rolling Schedule + Weekly Volume/Z2 + Expandable Log + Shoes)
+  // =====================================================================
+  const schedItems = (d.upcoming_schedule || []).map(s => `
+    <div class="sched-row ${roleClass(s.role)}">
+      <div class="sched-top">
+        <span class="sched-title">${esc(s.name)}</span>
+        <span class="sched-date">${esc(s.date.slice(5))} ${esc(s.weekday)}</span>
+      </div>
+      <div class="sched-desc">${esc(s.description)}</div>
+      <div class="sched-foot">${roleLabel(s.role)} · 穿 ${esc(s.shoe)} · 预计 ${esc(s.dist_km)} km</div>
+    </div>`).join("");
+
+  const runLogItems = (d.recent_runs || []).map((r, idx) => {
+    const hasLaps = r.laps && r.laps.length > 0;
+    return `<div class="run-item">
+      <div class="run-summary" onclick="toggleRunDrawer(${idx})">
+        <div class="run-left">
+          <div class="run-title">${esc(r.date.slice(5))} · ${esc(r.name)}</div>
+          <div class="run-sub">${esc(r.dist_km)} km · ${esc(r.shoe)} · 负荷 ${esc(r.load)}${r.z12_pct != null ? ` · 轻松占 ${r.z12_pct}%` : ""}${hasLaps ? " · 点开看分段" : ""}</div>
+        </div>
+        <div class="run-right">
+          <div class="run-pace">${esc(r.pace)}/km</div>
+          <div class="run-hr">均 ${esc(r.avg_hr ?? "-")} / 峰 ${esc(r.max_hr ?? "-")}</div>
+        </div>
+      </div>
+      ${hasLaps ? `<div id="run-drawer-${idx}" class="run-laps-drawer">${renderLapTable(r.laps, false)}</div>` : ""}
+    </div>`;
+  }).join("");
+
+  const shoeCards = ((d.shoe_gear_matrix || {}).shoes || []).map(sh => {
+    const usedPct = Math.min(100, Math.round((sh.total_km / Math.max(1, sh.max_km)) * 100));
+    const barCol = sh.remaining_life_pct > 35 ? "var(--green)" : "var(--amber)";
+    return `<div class="shoe-card">
+      <div class="shoe-top">
+        <strong>${esc(sh.name)}</strong>
+        <span style="color:var(--muted);font-size:12px;">已跑 <strong>${esc(sh.total_km)}</strong> / ${esc(sh.max_km)} km（剩 ${esc(sh.remaining_life_pct)}%）</span>
+      </div>
+      <div class="track" style="margin-bottom:5px;"><div class="fill" style="width:${usedPct}%;background:${barCol};"></div></div>
+      <div style="font-size:11.8px;color:var(--muted);">共穿 ${esc(sh.runs)} 次 · 平均配速 ${esc(sh.avg_pace)}/km · 平均触地 ${esc(sh.avg_gct_ms ?? "-")} ms</div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("p-training").innerHTML = `
+    <div class="card">
+      <div class="card-head"><span class="card-title">未来 2 周滚动课表（已同步手表）</span><span class="pill pill-green">${(d.upcoming_schedule || []).length} 节待跑</span></div>
+      <div class="card-sub">${esc(ins.schedule_rationale || "")}</div>
+      ${schedItems || "<p style='color:var(--muted);font-size:13px;'>暂无待执行课表</p>"}
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">每周跑量与同心率效率走势</span></div>
+      <div class="card-sub">${esc(ins.volume_and_ef || "")}</div>
+      <div id="vc-weekly" class="vchart-box"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">近期跑步记录</span><span class="pill pill-neutral">点击展开分段</span></div>
+      ${runLogItems}
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">跑鞋里程与分工</span></div>
+      <div class="card-sub">${esc(ins.shoe_biomechanics || "")}</div>
+      ${shoeCards}
+    </div>`;
+
+  // =====================================================================
+  // TAB 4: 水平与配速 (5 Daily Zones + LT Verification + All-Distance + Form)
+  // =====================================================================
+  const dp = d.all_distance_profile || {};
+  const zoneCards = Object.values(dp.training_zones || {}).map(z => `
+    <div class="zone-row">
+      <div class="zone-top">
+        <span class="zone-name">${esc(z.name)}</span>
+        <span class="zone-pace">${esc(z.pace_range)}</span>
+      </div>
+      <div class="zone-meta">控制心率：${esc(z.hr_range)} · 参考功率：${esc(z.power_range)}</div>
+      <div class="zone-desc">${esc(z.purpose)}</div>
+    </div>`).join("");
+
+  const predRows = (dp.all_distance_predictions || []).map(p => `
+    <tr>
+      <td><strong>${esc(p.distance)}</strong></td>
+      <td><strong>${esc(p.current_time)}</strong> <span style="color:var(--muted);font-size:11px;">(${esc(p.current_pace)})</span></td>
+      <td>${esc(p.target_4w_time)}</td>
+      <td><strong style="color:var(--green);">${esc(p.target_8w_time)}</strong> <span style="color:var(--muted);font-size:11px;">(${esc(p.target_8w_pace)})</span></td>
+    </tr>`).join("");
+
+  document.getElementById("p-perf").innerHTML = `
+    <div class="card">
+      <div class="card-head"><span class="card-title">日常训练五区间配速表</span><span class="pill pill-blue">按 ${esc(lt.fused_lt_pace || k.lt_pace)} 对齐</span></div>
+      <div class="card-sub">${esc(ins.zones_polarization || "")}</div>
+      ${zoneCards}
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">乳酸阈值核对（手表 vs 近期实战）</span><span class="pill pill-neutral">${esc(lt.fused_lt_pace || k.lt_pace)}</span></div>
+      <div class="card-sub">${esc(lt.diagnosis || "")}</div>
+      <div class="tbl-wrap"><table><thead><tr><th>评估来源</th><th>阈值配速</th><th>心率</th><th>功率</th></tr></thead><tbody>
+        <tr><td><strong>手表评估</strong>（${esc((lt.watch_updated_date || "").slice(5))}）</td><td>${esc(lt.watch_lt_pace)}</td><td>${esc(lt.watch_lt_hr)} bpm</td><td>${esc(lt.watch_ftp_w)} W</td></tr>
+        <tr><td><strong>近4周实战推算</strong>（${esc(lt.valid_laps_analyzed)}段）</td><td><strong>${esc(lt.model_lt_pace)}</strong></td><td>${esc(lt.model_lt_hr)} bpm</td><td>${esc(lt.model_ftp_w)} W</td></tr>
       </tbody></table></div>
     </div>
     <div class="card">
-      <div class="card-head"><span class="card-title">全距离段能力曲线与进阶目标</span><span class="pill pill-neutral">衰减指数 ${esc(dp.endurance_decay_exponent_b)}</span></div>
-      <div class="prose" style="margin-bottom:6px;"><p>${esc(dp.phenotype_diagnosis)}</p></div>
+      <div class="card-head"><span class="card-title">各距离当前水平与 4/8 周目标</span><span class="pill pill-neutral">${esc(dp.runner_phenotype || "")}</span></div>
+      <div class="card-sub">${esc(dp.phenotype_diagnosis || "")}</div>
       <div id="vc-dist" class="vchart-box"></div>
-      <div class="tbl-wrap"><table><thead><tr><th>距离</th><th>当前能力</th><th>4 周目标</th><th>8 周目标</th></tr></thead><tbody>${predRows}</tbody></table></div>
+      <div class="tbl-wrap"><table><thead><tr><th>距离</th><th>当前水平</th><th>4周目标</th><th>8周目标</th></tr></thead><tbody>${predRows}</tbody></table></div>
     </div>
     <div class="card">
-      <div class="card-head"><span class="card-title">隐性疲劳与伤病风险雷达</span><span class="pill ${radCls}">${esc(rad.risk_score_100)} / 100</span></div>
-      <div class="prose" style="margin-bottom:6px;"><p>${esc(rad.summary_badge)}</p></div>
-      <div id="vc-radar" class="vchart-box"></div>
-      ${dimBars}
-    </div>
-    <div class="card">
-      <div class="card-head"><span class="card-title">动态五区间（同步锚定双轨阈值）</span></div>
-      ${ins.zones_polarization ? `<div class="prose" style="margin-bottom:6px;"><p>${esc(ins.zones_polarization)}</p></div>` : ""}
-      <div class="tbl-wrap"><table><thead><tr><th>区间</th><th>目标配速</th><th>心率范围</th><th>功率范围</th></tr></thead><tbody>${zoneRows}</tbody></table></div>
-    </div>`;
-
-  // --- Tab 4: Schedule, Shoes, Biomechanics ---
-  const schedItems = (d.upcoming_schedule || []).map(s => `
-    <div class="sched-row">
-      <div class="sched-top"><span class="sched-title">${esc(s.name)}</span><span class="sched-date">${esc(s.date.slice(5))} ${esc(s.weekday)}</span></div>
-      <div class="sched-desc">${esc(s.description)}</div>
-      <div class="sched-foot">${esc(s.shoe)} · 预计 ${esc(s.dist_km)} km</div>
-    </div>`).join("");
-  const shoeRows = ((d.shoe_gear_matrix || {}).shoes || []).map(sh => `
-    <tr><td><strong>${esc(sh.name)}</strong></td><td>${esc(sh.runs)} 次</td><td><strong>${esc(sh.total_km)}</strong>/${esc(sh.max_km)} km (${esc(sh.remaining_life_pct)}%)</td><td>${esc(sh.avg_pace)}</td><td>${esc(sh.avg_gct_ms ?? "-")} ms</td></tr>`).join("");
-  const runRows = (d.recent_runs || []).map(r => `
-    <tr><td>${esc(r.date.slice(5))}</td><td><strong>${esc(r.name.slice(0, 12))}</strong></td><td>${esc(r.dist_km)}k</td><td><strong>${esc(r.pace)}</strong></td><td>${esc(r.avg_hr ?? "-")}</td><td>${esc(r.ef_adj ?? "-")}</td><td>${r.hrr_eff != null ? r.hrr_eff + "%" : "-"}</td><td>${esc(r.shoe)}</td></tr>`).join("");
-
-  document.getElementById("p-plan").innerHTML = `
-    <div class="card">
-      <div class="card-head"><span class="card-title">已同步手表的滚动课表</span><span class="pill pill-green">${(d.upcoming_schedule || []).length} 节待执行</span></div>
-      ${ins.schedule_rationale ? `<div class="prose" style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line);"><p>${esc(ins.schedule_rationale)}</p></div>` : ""}
-      ${schedItems || "<p>暂无待执行课表</p>"}
-    </div>
-    <div class="card">
-      <div class="card-head"><span class="card-title">跑鞋寿命与轮换诊断</span></div>
-      <div class="prose" style="margin-bottom:8px;"><p>${esc(ins.shoe_biomechanics || d.shoe_gear_matrix?.coach_shoe_rule)}</p></div>
-      <div class="tbl-wrap"><table><thead><tr><th>跑鞋</th><th>次数</th><th>里程与余量</th><th>均配速</th><th>均触地</th></tr></thead><tbody>${shoeRows}</tbody></table></div>
-    </div>
-    <div class="card">
-      <div class="card-head"><span class="card-title">跑姿动力学演进与近期记录</span></div>
-      ${ins.biomechanics_splits ? `<div class="prose" style="margin-bottom:6px;"><p>${esc(ins.biomechanics_splits)}</p></div>` : ""}
+      <div class="card-head"><span class="card-title">日常慢跑步频与触地变化</span></div>
+      <div class="card-sub">${esc(ins.biomechanics_splits || "")}</div>
       <div id="vc-bio" class="vchart-box"></div>
-      <div class="tbl-wrap"><table><thead><tr><th>日期</th><th>名称</th><th>距离</th><th>配速</th><th>均HR</th><th>校准EF</th><th>HRR</th><th>跑鞋</th></tr></thead><tbody>${runRows}</tbody></table></div>
     </div>`;
 
-  // Draw all interactive vector charts!
-  const v = d.vector || {};
-  drawWeeklyEfChart("vc-weekly", v.weekly);
+  // Render all 7 interactive touch-SVG charts
+  drawRadarSvg("vc-radar", rad);
   draw36hHrvChart("vc-hrv36", v.hrv_36h);
   drawHrrChart("vc-hrr", v.hrr);
   drawWellness30dChart("vc-well", v.wellness);
+  drawWeeklyEfChart("vc-weekly", v.weekly);
   drawAllDistanceChart("vc-dist", dp.all_distance_predictions);
-  drawRadarSvg("vc-radar", rad);
   drawBiomechChart("vc-bio", v.runs);
 }
 
@@ -986,7 +1236,6 @@ async function boot() {
       document.getElementById("app").style.display = "block";
       renderDashboard(data);
 
-      // Silent 60-second background hot-reload check
       setInterval(async () => {
         if (SYNC_IN_PROGRESS || document.hidden || !ACTIVE_KEY) return;
         try {
