@@ -176,9 +176,58 @@
   .db-block.cmp .db-label { color: var(--violet); }
   .db-block.warn .db-label { color: var(--amber); }
   .db-block.next .db-label { color: var(--accent); }
-  .sub-tabs { display: inline-flex; gap: 4px; background: var(--bg); padding: 3px; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 8px; }
+  .sub-tabs { display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--bg); padding: 3px; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 8px; }
   .sub-tab { border: none; background: transparent; color: var(--muted); font-size: 11.8px; font-weight: 600; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
   .sub-tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+
+  /* v4.0 Pro Session Studio & Deep 6-Section Report */
+  .session-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; -webkit-overflow-scrolling: touch; }
+  .session-pill {
+    border: 1px solid var(--line); background: var(--surface-subtle); color: var(--muted);
+    border-radius: 999px; padding: 5px 11px; font-size: 11.8px; font-weight: 600;
+    white-space: nowrap; cursor: pointer; flex-shrink: 0;
+  }
+  .session-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .pro-metrics-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin: 10px 0;
+  }
+  @media (min-width: 540px) { .pro-metrics-grid { grid-template-columns: repeat(3, 1fr); } }
+  .pm-cell {
+    background: var(--surface-subtle); border: 1px solid var(--line);
+    border-radius: 8px; padding: 7.5px 9.5px;
+  }
+  .pm-lbl { font-size: 10.8px; color: var(--muted); }
+  .pm-val { font-size: 13.8px; font-weight: 700; color: var(--text); margin-top: 1px; }
+  .pm-sub { font-size: 10.8px; color: var(--muted); margin-top: 1px; }
+
+  .zone-bar-stack {
+    display: flex; height: 11px; border-radius: 999px; overflow: hidden;
+    background: var(--bg); margin: 8px 0 7px; gap: 1.5px;
+  }
+  .zone-legend-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 10px;
+    font-size: 11.5px; color: var(--text-2); margin-bottom: 10px;
+  }
+  @media (min-width: 540px) { .zone-legend-grid { grid-template-columns: repeat(5, 1fr); } }
+  .zl-item { display: flex; align-items: center; justify-content: space-between; gap: 4px; background: var(--surface-subtle); padding: 4px 7px; border-radius: 6px; border: 1px solid var(--line); }
+
+  .biomech-banner {
+    font-size: 12.2px; color: var(--text-2); background: var(--accent-soft);
+    border-left: 3px solid var(--accent); padding: 7px 10px; border-radius: 7px; margin: 8px 0 10px;
+  }
+
+  .deep-sec {
+    padding: 12px 0; border-bottom: 1px solid var(--line);
+  }
+  .deep-sec:first-child { padding-top: 2px; }
+  .deep-sec:last-child { border-bottom: none; padding-bottom: 0; }
+  .deep-sec-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .deep-sec-title { font-size: 14px; font-weight: 700; color: var(--text); }
+  .deep-sec-body p { font-size: 13.4px; color: var(--text-2); margin-bottom: 6px; line-height: 1.64; }
+  .deep-sec-body p:last-child { margin-bottom: 0; }
+  .deep-sec-body ul { padding-left: 17px; margin: 4px 0 6px; }
+  .deep-sec-body li { font-size: 13.2px; color: var(--text-2); margin-bottom: 4px; line-height: 1.6; }
   .db-list { list-style: none; padding: 0; margin: 0; }
   .db-list li { font-size: 13.2px; color: var(--text-2); padding-left: 12px; position: relative; margin-bottom: 3px; }
   .db-list li:last-child { margin-bottom: 0; }
@@ -385,6 +434,10 @@ const PAT_KEY = "garmin_v3_gh_pat";
 let ACTIVE_KEY = null;
 let LAST_TS = "";
 let SYNC_IN_PROGRESS = false;
+let DASH_DATA = null;
+let SELECTED_RUN_ID = null;
+let STREAM_OVERLAY_MODE = "pace_hr";
+let SHOW_RAW_LAPS = false;
 
 function b64urlToBytes(s) {
   let b64 = s.replace(/-/g, "+").replace(/_/g, "/");
@@ -495,6 +548,309 @@ function switchPeerTab(kind) {
   eBox.style.display = isQ ? "none" : "block";
   bQ.classList.toggle("active", isQ);
   bE.classList.toggle("active", !isQ);
+}
+
+function fmtClockSec(sec) {
+  if (sec == null || sec < 0) return "0:00";
+  const m = Math.floor(sec / 60), s = Math.round(sec % 60);
+  return `${m}:${String(s).padStart(2, "0")}`;
+}
+
+function renderGroupedBlocksTable(blocks) {
+  if (!blocks || !blocks.length) return "";
+  const trs = blocks.map(b => {
+    const isWork = b.type === "ACTIVE" && blocks.some(x => x.type !== "ACTIVE");
+    const distStr = b.dist_m >= 1000 ? `${b.dist_km.toFixed(2)}k` : `${b.dist_m}m`;
+    const cadStr = b.cadence && b.stride_cm ? `${b.cadence.toFixed(0)}×${b.stride_cm.toFixed(0)}cm` : (b.cadence ? `${b.cadence}spm` : "-");
+    return `<tr class="${isWork ? "lap-work" : ""}">
+      <td><strong>${esc(b.label)}</strong></td>
+      <td>${distStr}</td>
+      <td><strong>${fmtLapDur(b.dur_sec)}</strong></td>
+      <td><strong>${esc(b.pace)}</strong></td>
+      <td>${b.avg_hr ?? "-"}${b.max_hr ? `<span style="color:var(--muted);font-size:10.5px;">/${b.max_hr}</span>` : ""}</td>
+      <td>${b.power_w ? b.power_w + "W" : "-"}</td>
+      <td>${esc(cadStr)}</td>
+      <td>${b.gct_ms ? Math.round(b.gct_ms) + "ms" : "-"}</td>
+    </tr>`;
+  }).join("");
+  return `<div class="tbl-wrap"><table><thead><tr><th>阶段/组次</th><th>距离</th><th>用时</th><th>配速</th><th>均/峰HR</th><th>功率</th><th>步频×步幅</th><th>触地</th></tr></thead><tbody>${trs}</tbody></table></div>`;
+}
+
+function drawSessionStreamChart(containerId, streamObj, mode) {
+  const el = document.getElementById(containerId);
+  const pts = streamObj?.pts || [];
+  if (!el || pts.length < 8) {
+    if (el) el.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:8px 0;">该次活动暂无秒级连续采样流数据。</div>`;
+    return;
+  }
+  // Schema: [0:sec, 1:km, 2:pace_s, 3:hr, 4:pwr, 5:cad, 6:gct, 7:stride, 8:pc]
+  const W = 680, H = 232, PL = 42, PR = 38, PT = 14, PB = 26;
+  const cw = W - PL - PR, ch = H - PT - PB;
+  const maxSec = Math.max(1, pts[pts.length - 1][0]);
+  const xOf = s => PL + (s / maxSec) * cw;
+
+  let y1Vals = [], y2Vals = [], col1 = "var(--accent)", col2 = "#e11d48", lbl1 = "", lbl2 = "", invert1 = false;
+  if (mode === "power_hr") {
+    y1Vals = pts.map(p => p[4]).filter(v => v != null && v > 40);
+    y2Vals = pts.map(p => p[3]).filter(v => v != null && v > 60);
+    col1 = "var(--violet)"; col2 = "#e11d48";
+    lbl1 = "实时功率 (W)"; lbl2 = "实时心率 (bpm，右轴)";
+  } else if (mode === "cad_gct") {
+    y1Vals = pts.map(p => p[5]).filter(v => v != null && v > 110);
+    y2Vals = pts.map(p => p[6]).filter(v => v != null && v > 130 && v < 360);
+    col1 = "var(--green)"; col2 = "#d97706";
+    lbl1 = "双脚真实步频 (spm)"; lbl2 = "触地时间 (ms，右轴越低越轻快)";
+  } else {
+    y1Vals = pts.map(p => p[2]).filter(v => v != null && v >= 150 && v <= 560);
+    y2Vals = pts.map(p => p[3]).filter(v => v != null && v > 60);
+    col1 = "var(--accent)"; col2 = "#e11d48"; invert1 = true;
+    lbl1 = "实时配速 (越靠上越快)"; lbl2 = "实时心率 (bpm，右轴)";
+  }
+
+  const min1 = (y1Vals.length ? Math.min(...y1Vals) : 200) - (invert1 ? 14 : 10);
+  const max1 = (y1Vals.length ? Math.max(...y1Vals) : 420) + (invert1 ? 14 : 10);
+  const min2 = (y2Vals.length ? Math.min(...y2Vals) : 110) - 6;
+  const max2 = (y2Vals.length ? Math.max(...y2Vals) : 195) + 6;
+
+  const yOf1 = v => invert1
+    ? PT + ((Math.min(max1, Math.max(min1, v)) - min1) / Math.max(10, max1 - min1)) * ch
+    : PT + ch - ((Math.min(max1, Math.max(min1, v)) - min1) / Math.max(10, max1 - min1)) * ch;
+  const yOf2 = v => PT + ch - ((Math.min(max2, Math.max(min2, v)) - min2) / Math.max(10, max2 - min2)) * ch;
+
+  const getV1 = p => mode === "power_hr" ? p[4] : (mode === "cad_gct" ? p[5] : p[2]);
+  const getV2 = p => mode === "cad_gct" ? p[6] : p[3];
+
+  let path1 = "", area1 = "", firstX = null, lastX = null;
+  for (const p of pts) {
+    const v = getV1(p);
+    if (v == null || (mode === "pace_hr" && v > 580) || (mode === "cad_gct" && v < 110)) continue;
+    const x = xOf(p[0]).toFixed(1), y = yOf1(v).toFixed(1);
+    if (firstX === null) { firstX = x; path1 += `M${x},${y}`; }
+    else path1 += `L${x},${y}`;
+    lastX = x;
+  }
+  if (firstX !== null && lastX !== null) {
+    area1 = `${path1}L${lastX},${PT + ch}L${firstX},${PT + ch}Z`;
+  }
+
+  let path2 = "";
+  for (const p of pts) {
+    const v = getV2(p);
+    if (v == null || (mode === "cad_gct" && (v < 130 || v > 360))) continue;
+    const x = xOf(p[0]).toFixed(1), y = yOf2(v).toFixed(1);
+    path2 += (path2 ? "L" : "M") + `${x},${y}`;
+  }
+
+  let grid = "";
+  for (let i = 0; i <= 4; i++) {
+    const v1 = min1 + ((max1 - min1) * i) / 4;
+    const y1 = yOf1(v1).toFixed(1);
+    const txt1 = mode === "pace_hr" ? fmtPaceSec(v1) : Math.round(v1);
+    grid += `<line x1="${PL}" x2="${PL+cw}" y1="${y1}" y2="${y1}" stroke="var(--grid)"/>`;
+    grid += `<text x="${PL-5}" y="${+y1+3.5}" text-anchor="end" font-size="9.8" fill="var(--muted)">${txt1}</text>`;
+    const v2 = min2 + ((max2 - min2) * i) / 4;
+    const y2 = yOf2(v2).toFixed(1);
+    grid += `<text x="${PL+cw+5}" y="${+y2+3.5}" text-anchor="start" font-size="9.8" fill="${col2}">${Math.round(v2)}</text>`;
+  }
+  for (let i = 0; i <= 5; i++) {
+    const ts = (maxSec * i) / 5;
+    grid += `<text x="${xOf(ts).toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="9.8" fill="var(--muted)">${fmtClockSec(ts)}</text>`;
+  }
+
+  el.innerHTML = `
+    <div class="vchart-readout" id="${containerId}-ro"><span>手指在曲线上左右滑动，逐秒查看配速、心率、功率、步频与触地</span></div>
+    <svg class="vchart-svg" viewBox="0 0 ${W} ${H}">
+      ${grid}
+      ${area1 ? `<path d="${area1}" fill="${col1}" opacity="0.11"/>` : ""}
+      <path d="${path1}" fill="none" stroke="${col1}" stroke-width="2"/>
+      <path d="${path2}" fill="none" stroke="${col2}" stroke-width="1.9" opacity="0.92"/>
+      <line class="scrub-line" x1="${PL}" x2="${PL}" y1="${PT}" y2="${PT+ch}" stroke="var(--text)" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>
+      <circle class="scrub-dot" cx="${PL}" cy="${PT}" r="4" fill="${col1}" stroke="var(--surface)" stroke-width="1.5" opacity="0"/>
+    </svg>
+    <div class="vchart-legend">
+      <span><i class="leg-dot" style="background:${col1}"></i>${lbl1}</span>
+      <span><i class="leg-dot" style="background:${col2}"></i>${lbl2}</span>
+    </div>`;
+
+  attachScrub(el.querySelector("svg"), document.getElementById(`${containerId}-ro`), pts, i => xOf(pts[i][0]), (idx, cx, dot) => {
+    const p = pts[idx];
+    const v1 = getV1(p);
+    if (dot && v1 != null) {
+      dot.setAttribute("cx", cx);
+      dot.setAttribute("cy", yOf1(v1));
+      dot.setAttribute("opacity", "1");
+    }
+    const pcStr = p[8] != null ? ` · 体能 ${p[8] > 0 ? "+" + p[8] : p[8]}` : "";
+    return `<span><strong>${fmtClockSec(p[0])}</strong> (${p[1]}km) · 配速 <strong>${fmtPaceSec(p[2])}/km</strong> · 心率 <strong style="color:#e11d48">${p[3] ?? "-"}</strong></span><span>功率 <strong>${p[4] ?? "-"}W</strong> · 步频 ${p[5] ?? "-"} · 触地 ${p[6] ?? "-"}ms${pcStr}</span>`;
+  });
+}
+
+function drawPmcChart(containerId, pmc) {
+  const el = document.getElementById(containerId);
+  const s = pmc?.series || [];
+  if (!el || s.length < 7) return;
+  const W = 680, H = 225, PL = 36, PR = 36, PT = 14, PB = 26;
+  const cw = W - PL - PR, ch = H - PT - PB;
+  const topH = ch * 0.64, botTop = PT + topH + 8, botH = ch - topH - 8;
+  const xOf = i => PL + (i / Math.max(1, s.length - 1)) * cw;
+
+  const maxLoad = Math.max(45, ...s.map(x => Math.max(x.ctl, x.atl))) * 1.12;
+  const yLoad = v => PT + topH - (Math.max(0, v) / maxLoad) * topH;
+
+  const maxTsb = Math.max(25, ...s.map(x => Math.abs(x.tsb)));
+  const yZero = botTop + botH / 2;
+  const yTsb = v => yZero - (v / maxTsb) * (botH / 2);
+
+  let ctlPath = "", atlPath = "", tsbBars = "", lbls = "";
+  const bw = Math.max(2, (cw / s.length) * 0.66);
+  s.forEach((p, i) => {
+    const x = xOf(i);
+    ctlPath += `${i === 0 ? "M" : "L"}${x.toFixed(1)},${yLoad(p.ctl).toFixed(1)}`;
+    atlPath += `${i === 0 ? "M" : "L"}${x.toFixed(1)},${yLoad(p.atl).toFixed(1)}`;
+    const yt = yTsb(p.tsb);
+    const bCol = p.tsb >= -10 ? "var(--green)" : (p.tsb >= -24 ? "var(--amber)" : "var(--red)");
+    const by = Math.min(yZero, yt), bh = Math.max(1.2, Math.abs(yt - yZero));
+    tsbBars += `<rect x="${(x - bw / 2).toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" fill="${bCol}" opacity="0.72"/>`;
+    if (i % Math.max(1, Math.floor(s.length / 5)) === 0 || i === s.length - 1) {
+      lbls += `<text x="${x.toFixed(1)}" y="${H-6}" text-anchor="middle" font-size="9.8" fill="var(--muted)">${esc(p.d)}</text>`;
+    }
+  });
+  const ctlArea = `${ctlPath}L${xOf(s.length - 1).toFixed(1)},${(PT + topH).toFixed(1)}L${PL},${(PT + topH).toFixed(1)}Z`;
+
+  el.innerHTML = `
+    <div class="vchart-readout" id="${containerId}-ro"><span>划动查看每日体能 CTL、疲劳 ATL 与状态平衡 TSB</span></div>
+    <svg class="vchart-svg" viewBox="0 0 ${W} ${H}">
+      <line x1="${PL}" x2="${PL+cw}" y1="${(PT+topH).toFixed(1)}" y2="${(PT+topH).toFixed(1)}" stroke="var(--grid)"/>
+      <line x1="${PL}" x2="${PL+cw}" y1="${yZero.toFixed(1)}" y2="${yZero.toFixed(1)}" stroke="var(--line)" stroke-dasharray="3 3"/>
+      <text x="${PL-5}" y="${PT+9}" text-anchor="end" font-size="9.5" fill="var(--muted)">${Math.round(maxLoad)}</text>
+      <text x="${PL-5}" y="${(yZero+3).toFixed(1)}" text-anchor="end" font-size="9.5" fill="var(--muted)">0</text>
+      <path d="${ctlArea}" fill="var(--sky)" opacity="0.15"/>
+      <path d="${ctlPath}" fill="none" stroke="var(--sky)" stroke-width="2.3"/>
+      <path d="${atlPath}" fill="none" stroke="#ec4899" stroke-width="1.8"/>
+      ${tsbBars}${lbls}
+      <line class="scrub-line" x1="${PL}" x2="${PL}" y1="${PT}" y2="${PT+ch}" stroke="var(--text)" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>
+    </svg>
+    <div class="vchart-legend">
+      <span><i class="leg-dot" style="background:var(--sky)"></i>长期体能 CTL (${pmc.ctl_fitness})</span>
+      <span><i class="leg-dot" style="background:#ec4899"></i>短期疲劳 ATL (${pmc.atl_fatigue})</span>
+      <span><i class="leg-dot" style="background:var(--green)"></i>状态平衡 TSB (${pmc.tsb_form > 0 ? "+" + pmc.tsb_form : pmc.tsb_form})</span>
+    </div>`;
+
+  attachScrub(el.querySelector("svg"), document.getElementById(`${containerId}-ro`), s, xOf, idx => {
+    const p = s[idx];
+    return `<span><strong>${esc(p.d)}</strong> · 当日负荷冲击 <strong>${p.tss}</strong></span><span>体能 CTL <strong>${p.ctl}</strong> · 疲劳 ATL <strong>${p.atl}</strong> · 状态 TSB <strong>${p.tsb > 0 ? "+" + p.tsb : p.tsb}</strong></span>`;
+  });
+}
+
+function selectStudioRun(runId) {
+  SELECTED_RUN_ID = String(runId);
+  renderSessionStudio();
+}
+function setStreamOverlay(mode) {
+  STREAM_OVERLAY_MODE = mode;
+  renderSessionStudio();
+}
+function toggleBlockLapMode() {
+  SHOW_RAW_LAPS = !SHOW_RAW_LAPS;
+  renderSessionStudio();
+}
+
+function renderSessionStudio() {
+  const box = document.getElementById("session-studio-box");
+  if (!box || !DASH_DATA) return;
+  const runs = (DASH_DATA.recent_runs || []).slice(0, 5);
+  if (!runs.length) return;
+  if (!SELECTED_RUN_ID || !runs.some(r => String(r.id) === String(SELECTED_RUN_ID))) {
+    SELECTED_RUN_ID = String(runs[0].id);
+  }
+  const run = runs.find(r => String(r.id) === String(SELECTED_RUN_ID)) || runs[0];
+  const deep = (DASH_DATA.recent_deep_sessions || {})[String(run.id)] || {};
+  const streamObj = (DASH_DATA.activity_streams || {})[String(run.id)] || null;
+  const compHist = ((DASH_DATA.plan_compliance || {}).history) || [];
+  const comp = compHist.find(c => String(c.id) === String(run.id)) || (DASH_DATA.plan_compliance || {}).latest || {};
+  const isMatchComp = String(comp.id) === String(run.id) || comp.date === run.date;
+
+  const pk = deep.power_kinetics || {};
+  const ltTel = deep.live_telemetry || {};
+  const bio = deep.biomech_coupling || {};
+  const zones = deep.hr_zones || [];
+  const blocks = deep.grouped_blocks || [];
+
+  const pillsHtml = runs.map(r => `
+    <button class="session-pill ${String(r.id) === String(run.id) ? "active" : ""}" onclick="selectStudioRun('${r.id}')">
+      ${esc(r.date.slice(5))} · ${esc(r.name.slice(0, 10))} (${r.dist_km}k)
+    </button>`).join("");
+
+  const zColors = ["#94a3b8", "#22c55e", "#f59e0b", "#f97316", "#ef4444"];
+  const zBar = zones.map((z, i) => z.pct > 0 ? `<div style="width:${z.pct}%;background:${zColors[i]};" title="${esc(z.name)} ${z.min}m (${z.pct}%)"></div>` : "").join("");
+  const zLeg = zones.map((z, i) => `
+    <div class="zl-item">
+      <span><i class="leg-dot" style="background:${zColors[i]}"></i><strong>${esc(z.zone)}</strong></span>
+      <span>${z.min}m (${z.pct}%)</span>
+    </div>`).join("");
+
+  const pcTxt = ltTel.pc_start != null
+    ? `${ltTel.pc_start > 0 ? "+" + ltTel.pc_start : ltTel.pc_start} → ${ltTel.pc_end > 0 ? "+" + ltTel.pc_end : ltTel.pc_end}`
+    : "-";
+  const hrrDrops = ltTel.in_workout_hrr60_drops || [];
+  const hrrTxt = hrrDrops.length ? `组间60s -${Math.max(...hrrDrops)} bpm` : (run.hrr_2m ? `停表2.5m -${run.hrr_2m} bpm` : "正常回落");
+
+  const cScore = isMatchComp ? comp.score_100 : null;
+  const cCls = cScore >= 85 ? "pill-green" : (cScore >= 74 ? "pill-amber" : "pill-red");
+
+  box.innerHTML = `
+    <div class="card-head">
+      <span class="card-title">单课全维遥测与分段解剖</span>
+      ${cScore != null ? `<span class="pill ${cCls}">执行分 ${esc(cScore)}/100</span>` : `<span class="pill pill-neutral">${esc(run.venue)} · ${esc(run.shoe)}</span>`}
+    </div>
+    <div class="session-pills">${pillsHtml}</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;">
+      <div style="font-size:15px;font-weight:700;">${esc(run.date)} · ${esc(run.name)}</div>
+      <div style="font-size:12px;color:var(--muted);">${esc(run.venue)} · ${esc(run.shoe)}</div>
+    </div>
+    <div class="session-stats">
+      <div><div class="ss-lbl">距离 / 用时</div><div class="ss-val">${esc(run.dist_km)}k <span style="font-weight:500;font-size:11.2px;color:var(--muted);">${esc(run.dur_min ?? "-")}m</span></div></div>
+      <div><div class="ss-lbl">平均配速</div><div class="ss-val">${esc(run.pace)}/km</div></div>
+      <div><div class="ss-lbl">均 / 峰心率</div><div class="ss-val">${esc(run.avg_hr ?? "-")} <span style="font-weight:500;font-size:11.2px;color:var(--muted);">/${esc(run.max_hr ?? "-")}</span></div></div>
+      <div><div class="ss-lbl">训练负荷</div><div class="ss-val">${esc(run.load)}</div></div>
+    </div>
+
+    <div class="pro-metrics-grid">
+      <div class="pm-cell"><div class="pm-lbl">标准化功率 NP / 均功</div><div class="pm-val">${esc(pk.np_w ?? run.power_w ?? "-")} / ${esc(pk.avg_power_w ?? run.power_w ?? "-")} W</div><div class="pm-sub">功重比 ${esc(pk.w_per_kg ?? "-")} W/kg</div></div>
+      <div class="pm-cell"><div class="pm-lbl">强度系数 IF / 变异 VI</div><div class="pm-val">${esc(pk.if_factor ?? "-")} / ${esc(pk.vi ?? "-")}</div><div class="pm-sub">功率压力分 rTSS ${esc(pk.rtss ?? "-")}</div></div>
+      <div class="pm-cell"><div class="pm-lbl">有氧 / 无氧训练效果</div><div class="pm-val">${esc(pk.aerobic_te ?? run.aer_te ?? "-")} / ${esc(pk.anaerobic_te ?? run.ana_te ?? "-")}</div><div class="pm-sub">${esc(hrrTxt)}</div></div>
+      <div class="pm-cell"><div class="pm-lbl">盘中实时体能状况</div><div class="pm-val">${esc(pcTxt)}</div><div class="pm-sub">电量消耗 ${ltTel.bb_drain != null ? "-" + ltTel.bb_drain : "-"} (${ltTel.bb_start ?? "-"}→${ltTel.bb_end ?? "-"})</div></div>
+      <div class="pm-cell"><div class="pm-lbl">呼吸频率（均 / 峰）</div><div class="pm-val">${esc(ltTel.resp_avg_brpm ?? "-")} / ${esc(ltTel.resp_max_brpm ?? "-")}</div><div class="pm-sub">次/分钟</div></div>
+      <div class="pm-cell"><div class="pm-lbl">步频 × 步幅 / 触地</div><div class="pm-val">${esc(run.cadence)} × ${esc(run.stride_cm)}cm</div><div class="pm-sub">平均触地 ${esc(run.gct_ms)} ms</div></div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px;">
+      <span style="font-size:12.8px;font-weight:700;">多图层连续遥测曲线</span>
+      <div class="sub-tabs" style="margin-bottom:0;">
+        <button class="sub-tab ${STREAM_OVERLAY_MODE === "pace_hr" ? "active" : ""}" onclick="setStreamOverlay('pace_hr')">配速 × 心率</button>
+        <button class="sub-tab ${STREAM_OVERLAY_MODE === "power_hr" ? "active" : ""}" onclick="setStreamOverlay('power_hr')">功率 × 心率</button>
+        <button class="sub-tab ${STREAM_OVERLAY_MODE === "cad_gct" ? "active" : ""}" onclick="setStreamOverlay('cad_gct')">步频 × 触地</button>
+      </div>
+    </div>
+    <div id="vc-session-stream" class="vchart-box"></div>
+
+    ${zones.length ? `
+      <div style="font-size:12.8px;font-weight:700;margin-top:10px;">心率五区间停留时长分布</div>
+      <div class="zone-bar-stack">${zBar}</div>
+      <div class="zone-legend-grid">${zLeg}</div>
+    ` : ""}
+
+    ${bio.summary ? `<div class="biomech-banner"><strong>跑姿发力归因：</strong>${esc(bio.summary)}</div>` : ""}
+    ${isMatchComp && (comp.notes || []).length ? `<ul class="comp-notes">${comp.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;margin-bottom:4px;">
+      <span style="font-size:12.8px;font-weight:700;">${SHOW_RAW_LAPS || !blocks.length ? `手表原始计圈 (${(run.laps || []).length}圈)` : `智能还原课表分段 (${blocks.length}段)`}</span>
+      ${blocks.length && (run.laps || []).length !== blocks.length ? `<button class="sub-tab" style="border:1px solid var(--line);" onclick="toggleBlockLapMode()">${SHOW_RAW_LAPS ? "切回智能合并组" : "查看原始1km切圈"}</button>` : ""}
+    </div>
+    ${(!SHOW_RAW_LAPS && blocks.length) ? renderGroupedBlocksTable(blocks) : renderLapTable(run.laps || [], false)}
+  `;
+
+  drawSessionStreamChart("vc-session-stream", streamObj, STREAM_OVERLAY_MODE);
 }
 
 // =====================================================================
@@ -861,8 +1217,9 @@ function roleLabel(role) {
 }
 
 function renderDashboard(d) {
+  DASH_DATA = d;
   const k = d.kpis || {}, rad = d.injury_radar || {}, ins = d.section_insights || {}, lt = d.lt_analysis || {};
-  const v = d.vector || {};
+  const v = d.vector || {}, pmc = d.pmc_dynamics || {};
   const radCls = rad.level === "GREEN" ? "pill-green" : (rad.level === "YELLOW" ? "pill-amber" : "pill-red");
   const stripCls = rad.level === "GREEN" ? "strip-green" : (rad.level === "YELLOW" ? "strip-amber" : "strip-red");
 
@@ -911,9 +1268,33 @@ function renderDashboard(d) {
 
   let overviewHtml = `
     <div class="card">
-      <div class="card-head"><span class="card-title">主教练简报</span><span class="pill pill-neutral">${esc((ai.date || "").slice(5) || "最新")}</span></div>
+      <div class="card-head"><span class="card-title">总教练核心定性与要点速览</span><span class="pill pill-neutral">${esc((ai.date || "").slice(5) || "最新")}</span></div>
       ${briefBody}
-    </div>`;
+    </div>
+    <div id="session-studio-box" class="card"></div>`;
+
+  const deepSecs = ai.deep_sections || [];
+  if (deepSecs.length) {
+    const secsHtml = deepSecs.map(s => `
+      <div class="deep-sec">
+        <div class="deep-sec-head">
+          <span class="deep-sec-title">${esc(s.title)}</span>
+          ${s.badge ? `<span class="pill pill-blue">${esc(s.badge)}</span>` : ""}
+        </div>
+        <div class="deep-sec-body">${renderMarkdown(s.body)}</div>
+      </div>`).join("");
+    overviewHtml += `
+      <div class="card">
+        <div class="card-head"><span class="card-title">运动科学六维深度复盘报告</span><span class="pill pill-green">详实版</span></div>
+        ${secsHtml}
+      </div>`;
+  } else if (ai.full_markdown && (ai.verdict || cmpList.length)) {
+    overviewHtml += `
+      <div class="card">
+        <div class="card-head"><span class="card-title">详细复盘报告</span></div>
+        <div class="prose">${renderMarkdown(ai.full_markdown)}</div>
+      </div>`;
+  }
 
   if (nxt) {
     overviewHtml += `
@@ -926,36 +1307,8 @@ function renderDashboard(d) {
         </div>
       </div>`;
   }
-
-  if (latestRun) {
-    const isMatchComp = comp.date === latestRun.date;
-    const cScore = isMatchComp ? comp.score_100 : null;
-    const cCls = cScore >= 85 ? "pill-green" : (cScore >= 74 ? "pill-amber" : "pill-red");
-    const laps = latestRun.laps || [];
-    const hasHiddenLaps = laps.length > 7 && laps.some(l => l.k === "ACT" || l.k === "INT") && laps.filter(l => l.k === "ACT" || l.k === "INT").length < laps.length;
-    const moreTxt = `展开全部 ${laps.length} 个分段（含热身/间休/冷身）`;
-
-    overviewHtml += `
-      <div class="card">
-        <div class="card-head">
-          <span class="card-title">最近一课成绩单 · ${esc(latestRun.date.slice(5))}</span>
-          ${cScore != null ? `<span class="pill ${cCls}">完成度 ${esc(cScore)}/100</span>` : `<span class="pill pill-neutral">${esc(latestRun.venue)}</span>`}
-        </div>
-        <div style="font-size:14.2px;font-weight:700;margin-bottom:8px;">${esc(latestRun.name)}</div>
-        <div class="session-stats">
-          <div><div class="ss-lbl">距离 / 用时</div><div class="ss-val">${esc(latestRun.dist_km)}k <span style="font-weight:500;font-size:11.5px;color:var(--muted);">${esc(latestRun.dur_min ?? "-")}m</span></div></div>
-          <div><div class="ss-lbl">平均配速</div><div class="ss-val">${esc(latestRun.pace)}/km</div></div>
-          <div><div class="ss-lbl">均 / 峰心率</div><div class="ss-val">${esc(latestRun.avg_hr ?? "-")} <span style="font-weight:500;font-size:11.5px;color:var(--muted);">/${esc(latestRun.max_hr ?? "-")}</span></div></div>
-          <div><div class="ss-lbl">单次负荷</div><div class="ss-val">${esc(latestRun.load)}</div></div>
-        </div>
-        ${isMatchComp && (comp.notes || []).length ? `<ul class="comp-notes">${comp.notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
-        ${laps.length ? `
-          <div id="latest-laps-short">${renderLapTable(laps, true)}</div>
-          ${hasHiddenLaps ? `<div id="latest-laps-full" style="display:none;">${renderLapTable(laps, false)}</div><button class="lap-toggle-btn" data-more-txt="${esc(moreTxt)}" onclick="toggleAllLatestLaps(this)">${esc(moreTxt)}</button>` : ""}
-        ` : ""}
-      </div>`;
-  }
   document.getElementById("p-overview").innerHTML = overviewHtml;
+  renderSessionStudio();
 
   // =====================================================================
   // TAB 2: 纵横对比 (Longitudinal Stage/14d/Same-Class/Weekly + Cross-Sectional Venue/Type/Shoe)
@@ -1033,7 +1386,12 @@ function renderDashboard(d) {
 
   document.getElementById("p-compare").innerHTML = `
     <div class="card">
-      <div class="card-head"><span class="card-title">纵向 · 近 14 天 vs 前 14 天对比</span><span class="pill pill-blue">${esc(p14.window_label || "阶段对比")}</span></div>
+      <div class="card-head"><span class="card-title">长期负荷管理 PMC（体能 CTL × 疲劳 ATL × 状态 TSB）</span><span class="pill pill-blue">近 60 天</span></div>
+      <div class="card-sub">${esc(pmc.insight || "")}</div>
+      <div id="vc-pmc" class="vchart-box"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><span class="card-title">纵向 · 近 14 天 vs 前 14 天对比</span><span class="pill pill-neutral">${esc(p14.window_label || "阶段对比")}</span></div>
       ${lc.stage_summary ? `<div class="card-sub">${esc(lc.stage_summary)}</div>` : ""}
       <div class="prog-grid">${p14Cells}</div>
     </div>
@@ -1206,7 +1564,8 @@ function renderDashboard(d) {
       ${runLogItems}
     </div>`;
 
-  // Render all 7 interactive touch-SVG charts
+  // Render all interactive touch-SVG charts
+  drawPmcChart("vc-pmc", pmc);
   drawRadarSvg("vc-radar", rad);
   draw36hHrvChart("vc-hrv36", v.hrv_36h);
   drawHrrChart("vc-hrr", v.hrr);
