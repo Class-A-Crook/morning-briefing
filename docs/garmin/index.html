@@ -1578,12 +1578,29 @@ function renderDashboard(d) {
 // =====================================================================
 // DECRYPTION, 60s SILENT HOT-RELOAD & ONE-CLICK CLOUD REAL-TIME SYNC
 // =====================================================================
+async function fetchLatestEncryptedJson() {
+  const t = Date.now();
+  const sources = [
+    () => fetch("./payload.enc.json?t=" + t, { cache: "no-store" }).then(r => r.ok ? r.json() : Promise.reject(r.status)),
+    () => fetch("https://raw.githubusercontent.com/Class-A-Crook/morning-briefing/main/docs/garmin/payload.enc.json?t=" + t, { cache: "no-store" }).then(r => r.ok ? r.json() : Promise.reject(r.status)),
+    () => fetch("https://api.github.com/repos/Class-A-Crook/morning-briefing/contents/docs/garmin/payload.enc.json?ref=main&t=" + t, {
+      cache: "no-store",
+      headers: { "Accept": "application/vnd.github.raw" }
+    }).then(r => r.ok ? r.json() : Promise.reject(r.status)),
+  ];
+  const results = await Promise.allSettled(sources.map(fn => fn()));
+  const valid = results
+    .filter(x => x.status === "fulfilled" && x.value && x.value.iv && x.value.ct)
+    .map(x => x.value);
+  if (!valid.length) throw new Error("数据加载失败，请稍后重试");
+  valid.sort((a, b) => String(b.ts || "").localeCompare(String(a.ts || "")));
+  return valid[0];
+}
+
 async function fetchAndDecrypt(keyStr) {
   const keyBytes = b64urlToBytes(keyStr.trim());
   if (keyBytes.length !== 32) throw new Error("密钥长度无效");
-  const resp = await fetch("./payload.enc.json?t=" + Date.now(), { cache: "no-store" });
-  if (!resp.ok) throw new Error("数据加载失败 HTTP " + resp.status);
-  const enc = await resp.json();
+  const enc = await fetchLatestEncryptedJson();
   const cryptoKey = await crypto.subtle.importKey("raw", keyBytes, { name: "AES-GCM" }, false, ["decrypt"]);
   const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64urlToBytes(enc.iv) }, cryptoKey, b64urlToBytes(enc.ct));
   return { encTs: enc.ts || "", data: JSON.parse(new TextDecoder("utf-8").decode(plainBuf)) };
