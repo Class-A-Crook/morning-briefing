@@ -101,6 +101,16 @@
   .strip-amber .status-dot { background: var(--amber); }
   .strip-red { background: var(--red-soft); color: var(--red); }
   .strip-red .status-dot { background: var(--red); }
+  .wx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 7px; margin-top: 8px; }
+  .wx-tile { background: var(--surface-subtle); border: 1px solid var(--line); border-radius: 9px; padding: 7px 8px; font-size: 11.2px; line-height: 1.38; }
+  .wx-tile.wx-RED { border-color: color-mix(in srgb, var(--red) 55%, var(--line)); background: color-mix(in srgb, var(--red-soft) 50%, var(--surface-subtle)); }
+  .wx-tile.wx-ORANGE { border-color: color-mix(in srgb, var(--amber) 60%, var(--line)); background: color-mix(in srgb, var(--amber-soft) 50%, var(--surface-subtle)); }
+  .wx-tile.wx-YELLOW { border-color: color-mix(in srgb, var(--amber) 35%, var(--line)); }
+  .wx-tile.wx-GREEN { border-color: color-mix(in srgb, var(--green) 40%, var(--line)); }
+  .wx-head { display: flex; justify-content: space-between; font-weight: 700; color: var(--text); }
+  .wx-temp { font-weight: 700; color: var(--text); margin-top: 2px; }
+  .wx-sub { color: var(--muted); font-size: 10.5px; margin-top: 1px; }
+  .sched-wx { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; margin-top: 4px; padding: 2px 7px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); }
 
   .kpi-grid {
     display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 11px;
@@ -314,6 +324,7 @@
   .sched-row.role-i { border-left-color: #ef4444; }
   .sched-row.role-l { border-left-color: var(--accent); }
   .sched-row.role-e { border-left-color: var(--green); }
+  .sched-row.weather-indoor { border-left-color: var(--red); background: color-mix(in srgb, var(--red-soft) 28%, var(--surface-subtle)); border-radius: 6px; padding-right: 8px; }
   .sched-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
   .sched-title { font-size: 13.8px; font-weight: 700; color: var(--text); }
   .sched-date { font-size: 11.8px; color: var(--muted); font-weight: 600; white-space: nowrap; }
@@ -407,6 +418,7 @@
       </div>
       <div id="live-banner" class="live-banner"><span id="live-msg"></span><span id="live-timer"></span></div>
       <div id="status-strip" class="status-strip strip-green"></div>
+      <div id="weather-strip" class="status-strip strip-green" style="display:none;margin-top:7px;"></div>
       <div class="kpi-grid" id="kpi-grid"></div>
     </div>
   </header>
@@ -1230,6 +1242,19 @@ function renderDashboard(d) {
   stripEl.className = `status-strip ${stripCls}`;
   stripEl.innerHTML = `<span class="status-dot"></span><span><strong>疲劳与风险 ${esc(rad.risk_score_100 ?? "-")}/100</strong> · ${esc(rad.summary_badge || "身体状态正常")}</span>`;
 
+  const wf = d.weather_forecast || {}, wToday = wf.today || {};
+  const wxStripEl = document.getElementById("weather-strip");
+  if (wxStripEl && wToday.date) {
+    const wSev = wToday.severity || "GREEN";
+    const wCls = wSev === "GREEN" ? "strip-green" : (wSev === "RED" ? "strip-red" : "strip-amber");
+    const sev3 = (wf.severe_dates_next_3d || []).map(x => x.slice(5)).join("、");
+    wxStripEl.style.display = "flex";
+    wxStripEl.className = `status-strip ${wCls}`;
+    wxStripEl.innerHTML = `<span class="status-dot"></span><span><strong>${esc(wf.city || "本地")}${wf.stale ? "(缓存)" : ""} ${esc(wToday.badge || "")}</strong> · ${esc(wToday.weather_desc || "")} ${esc(wToday.temp_min_c)}~${esc(wToday.temp_max_c)}°C（体感 ${esc(wToday.window_apparent_c)}°C${wToday.window_aqi != null ? " · AQI " + esc(wToday.window_aqi) : ""}）· 干窗 ${esc(wToday.best_window || "-")}${sev3 ? ` · 预警 ${esc(sev3)}` : ""}</span>`;
+  } else if (wxStripEl) {
+    wxStripEl.style.display = "none";
+  }
+
   const curWeek = (v.weekly || [])[v.weekly.length - 1] || { km: 0, runs: 0, z12_pct: null };
   const vo2Delta = Number(k.vo2_delta || 0);
   document.getElementById("kpi-grid").innerHTML = `
@@ -1297,13 +1322,14 @@ function renderDashboard(d) {
   }
 
   if (nxt) {
+    const nxtIndoor = nxt.status === "weather_indoor";
     overviewHtml += `
       <div class="card">
-        <div class="card-head"><span class="card-title">下一节训练安排</span><span class="pill pill-blue">${esc(nxt.date.slice(5))} ${esc(nxt.weekday)} · ${roleLabel(nxt.role)}</span></div>
+        <div class="card-head"><span class="card-title">下一节训练安排</span><span class="pill ${nxtIndoor ? "pill-red" : "pill-blue"}">${esc(nxt.date.slice(5))} ${esc(nxt.weekday)} · ${nxtIndoor ? "室内替代护航" : roleLabel(nxt.role)}</span></div>
         <div class="focus-box">
           <div class="focus-name">${esc(nxt.name)}</div>
           <div class="focus-desc">${esc(nxt.description)}</div>
-          <div class="focus-meta">建议穿鞋：${esc(nxt.shoe)} · 预计里程 ${esc(nxt.dist_km)} km</div>
+          <div class="focus-meta">${nxtIndoor ? "室内替代" : "建议穿鞋"}：${esc(nxt.shoe)}${nxtIndoor ? "" : ` · 预计里程 ${esc(nxt.dist_km)} km`}</div>
         </div>
       </div>`;
   }
@@ -1486,17 +1512,42 @@ function renderDashboard(d) {
     </div>`;
 
   // =====================================================================
-  // TAB 4: 课表与配速 (2-Week Rolling Schedule + 5 Daily Zones + LT + All-Distance + Expandable Log)
+  // TAB 4: 课表与配速 (7d Weather Matrix + 2-Week Rolling Schedule + 5 Daily Zones + LT + All-Distance + Expandable Log)
   // =====================================================================
-  const schedItems = (d.upcoming_schedule || []).map(s => `
-    <div class="sched-row ${roleClass(s.role)}">
+  const wxByDate = {};
+  (wf.days || []).forEach(wd => { if (wd.date) wxByDate[wd.date] = wd; });
+
+  const wxTiles = (wf.days || []).map(wd => {
+    const subParts = [
+      wd.window_aqi != null ? `AQI ${esc(wd.window_aqi)}` : "",
+      wd.snow_cm > 0 ? `雪${esc(wd.snow_cm)}cm` : (wd.prec_sum_mm > 0 ? `雨${esc(wd.prec_sum_mm)}mm` : ""),
+    ].filter(Boolean).join(" · ");
+    return `
+    <div class="wx-tile wx-${esc(wd.severity || "GREEN")}">
+      <div class="wx-head"><span>${esc((wd.date || "").slice(5))} ${esc(wd.weekday || "")}</span><span>${esc((wd.badge || "").split(" ")[0])}</span></div>
+      <div class="wx-temp">${esc(wd.weather_desc || "")} ${esc(wd.temp_min_c)}~${esc(wd.temp_max_c)}°</div>
+      <div class="wx-sub">干窗 ${esc(wd.best_window || "-")}</div>
+      <div class="wx-sub">${subParts || "空气/降水平稳"}</div>
+    </div>`;
+  }).join("");
+
+  const schedItems = (d.upcoming_schedule || []).map(s => {
+    const wd = wxByDate[s.date];
+    const isIndoor = s.status === "weather_indoor";
+    const wxChip = wd
+      ? `<div class="sched-wx">${esc(wd.badge)} · ${esc(wd.weather_desc)} ${esc(wd.temp_min_c)}~${esc(wd.temp_max_c)}°C · ${esc(wd.best_window)}${wd.window_aqi ? ` · AQI ${esc(wd.window_aqi)}` : ""}</div>`
+      : "";
+    return `
+    <div class="sched-row ${roleClass(s.role)}${isIndoor ? " weather-indoor" : ""}">
       <div class="sched-top">
         <span class="sched-title">${esc(s.name)}</span>
         <span class="sched-date">${esc(s.date.slice(5))} ${esc(s.weekday)}</span>
       </div>
+      ${wxChip}
       <div class="sched-desc">${esc(s.description)}</div>
-      <div class="sched-foot">${roleLabel(s.role)} · 穿 ${esc(s.shoe)} · 预计 ${esc(s.dist_km)} km</div>
-    </div>`).join("");
+      <div class="sched-foot">${isIndoor ? "室内替代护航" : roleLabel(s.role)} · 穿 ${esc(s.shoe)}${isIndoor ? "" : ` · 预计 ${esc(s.dist_km)} km`}</div>
+    </div>`;
+  }).join("");
 
   const dp = d.all_distance_profile || {};
   const zoneCards = Object.values(dp.training_zones || {}).map(z => `
@@ -1535,8 +1586,13 @@ function renderDashboard(d) {
   }).join("");
 
   document.getElementById("p-perf").innerHTML = `
+    ${wxTiles ? `<div class="card">
+      <div class="card-head"><span class="card-title">未来 7 天气象与室外跑步适宜度</span><span class="pill ${wToday.severity === "RED" ? "pill-red" : (wToday.severity === "GREEN" ? "pill-green" : "pill-amber")}">${esc(wf.city || "本地")} 实时预报</span></div>
+      <div class="card-sub">${esc(wToday.summary || "每日自动拉取温度、降水、积冰惯性、风速与 AQI，红/橙灯自动护航调表。")}</div>
+      <div class="wx-grid">${wxTiles}</div>
+    </div>` : ""}
     <div class="card">
-      <div class="card-head"><span class="card-title">未来 2 周滚动课表（已同步手表）</span><span class="pill pill-green">${(d.upcoming_schedule || []).length} 节待跑</span></div>
+      <div class="card-head"><span class="card-title">未来 2 周滚动课表（气象自适应 · 已同步手表）</span><span class="pill pill-green">${(d.upcoming_schedule || []).length} 节规划</span></div>
       <div class="card-sub">${esc(ins.schedule_rationale || "")}</div>
       ${schedItems || "<p style='color:var(--muted);font-size:13px;'>暂无待执行课表</p>"}
     </div>
